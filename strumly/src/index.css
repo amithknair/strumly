@@ -2,43 +2,85 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Apple semantic colours (iOS system palette) */
 :root {
-  --c-bg: 255 249 242;       /* soft cream */
-  --c-surface: 255 255 255;
-  --c-surface2: 255 241 229;
-  --c-ink: 23 35 59;         /* deep navy */
-  --c-muted: 94 104 128;
-  --c-line: 235 225 214;
+  --tint: 255 120 63;          /* Strumly orange as the app tint */
+  --bg: 242 242 247;           /* systemGroupedBackground */
+  --surface: 255 255 255;      /* secondarySystemGroupedBackground */
+  --surface2: 242 242 247;     /* tertiary */
+  --label: 0 0 0;
+  --label2: 60 60 67;          /* use with /60 */
+  --label3: 60 60 67;          /* use with /30 */
+  --separator: 60 60 67;       /* use with /29 */
+  --fill: 120 120 128;         /* use with /20 */
+  --green: 52 199 89;
+  --red: 255 59 48;
+  --yellow: 255 204 0;
+  --blue: 0 122 255;
   color-scheme: light;
 }
 .dark {
-  --c-bg: 15 21 36;
-  --c-surface: 23 35 59;
-  --c-surface2: 33 47 76;
-  --c-ink: 247 242 235;
-  --c-muted: 160 170 192;
-  --c-line: 44 60 92;
+  --tint: 255 138 87;
+  --bg: 0 0 0;
+  --surface: 28 28 30;
+  --surface2: 44 44 46;
+  --label: 255 255 255;
+  --label2: 235 235 245;
+  --label3: 235 235 245;
+  --separator: 84 84 88;
+  --fill: 120 120 128;
+  --green: 48 209 88;
+  --red: 255 69 58;
+  --yellow: 255 214 10;
+  --blue: 10 132 255;
   color-scheme: dark;
 }
 
 html, body, #root { height: 100%; }
 body {
-  @apply bg-bg text-ink font-sans antialiased;
+  @apply bg-bg text-ink font-sans antialiased text-body;
   -webkit-tap-highlight-color: transparent;
+  font-feature-settings: 'cv11', 'ss01';
 }
-* { scrollbar-width: thin; scrollbar-color: rgb(var(--c-line)) transparent; }
+* { scrollbar-width: thin; scrollbar-color: rgb(var(--fill) / 0.4) transparent; }
+select, input { font: inherit; }
+
+@layer utilities {
+  .text-muted { color: rgb(var(--label2) / 0.6); }
+  .text-faint { color: rgb(var(--label3) / 0.3); }
+  .border-line { border-color: rgb(var(--separator) / 0.29); }
+  .divide-line > :not([hidden]) ~ :not([hidden]) { border-color: rgb(var(--separator) / 0.29); }
+  .bg-fill { background-color: rgb(var(--fill) / 0.16); }
+  .bg-fill2 { background-color: rgb(var(--fill) / 0.26); }
+  .bg-line { background-color: rgb(var(--separator) / 0.29); }
+  .bg-line\/60 { background-color: rgb(var(--separator) / 0.18); }
+  .bg-line\/70 { background-color: rgb(var(--separator) / 0.2); }
+  .bg-line\/50 { background-color: rgb(var(--separator) / 0.15); }
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+}
 
 @layer components {
-  .card { @apply bg-surface rounded-2xl border border-line shadow-soft; }
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-bold transition active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none select-none; }
-  .btn-primary { @apply btn bg-brand-orange text-white hover:brightness-105 shadow-glow; }
-  .btn-secondary { @apply btn bg-brand-purple text-white hover:brightness-110; }
-  .btn-ghost { @apply btn bg-surface2 text-ink hover:bg-line/60; }
-  .btn-outline { @apply btn border-2 border-line text-ink hover:border-brand-orange hover:text-brand-orange; }
-  .chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold; }
-  .input { @apply w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-ink outline-none focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/30; }
-  .h1 { @apply text-3xl md:text-4xl font-black tracking-tight; }
-  .h2 { @apply text-xl md:text-2xl font-extrabold tracking-tight; }
-  .h3 { @apply text-lg font-extrabold; }
-  .label { @apply text-xs font-bold uppercase tracking-wider text-muted; }
+  /* inset grouped container */
+  .card { @apply bg-surface rounded-[12px]; }
+  .group-title { @apply text-footnote uppercase tracking-wide px-4 mb-2 mt-6 text-muted; }
+  .row { @apply flex items-center gap-3 px-4 min-h-[44px] py-2.5 text-body; }
+  .row + .row { @apply relative; }
+  .row + .row::before { content: ''; position: absolute; left: 1rem; right: 0; top: 0; height: 1px; background: rgb(var(--separator) / 0.29); }
+  .chev { @apply text-faint text-subhead; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-[12px] px-4 h-[50px] text-headline font-semibold transition active:opacity-70 disabled:opacity-40 disabled:pointer-events-none select-none; }
+  .btn-primary { @apply btn bg-tint text-white; }
+  .btn-secondary { @apply btn bg-fill text-tint; }
+  .btn-ghost { @apply btn bg-fill text-ink; }
+  .btn-outline { @apply btn text-tint; }
+  .btn-sm { @apply h-[34px] px-3.5 text-subhead rounded-full; }
+  .chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-caption font-semibold bg-fill text-muted; }
+  .input { @apply w-full rounded-[10px] bg-fill px-3 h-[44px] text-body text-ink outline-none focus:ring-2 focus:ring-tint/40 placeholder:text-faint; }
+  .h1 { @apply text-large font-bold tracking-tight; }
+  .h2 { @apply text-title2 font-bold tracking-tight; }
+  .h3 { @apply text-headline font-semibold; }
+  .label { @apply text-footnote uppercase tracking-wide text-muted; }
+  .seg { @apply inline-flex rounded-[9px] bg-fill p-0.5 gap-0.5 w-full; }
+  .seg > button { @apply flex-1 h-8 rounded-[7px] text-footnote font-semibold text-ink transition; }
+  .seg > button[data-on='true'] { @apply bg-surface shadow-[0_1px_3px_rgba(0,0,0,0.12)]; }
+  .dark .seg > button[data-on='true'] { @apply bg-surface2; }
 }

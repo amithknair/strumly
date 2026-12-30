@@ -55,14 +55,14 @@ export function ChordChange({ exercise, onComplete }: { exercise: Exercise; onCo
       <div className="text-center text-sm text-muted font-bold mb-3">One-minute changes · target {target}</div>
       <div className="flex justify-center items-end gap-4 sm:gap-8 mb-4 text-ink">
         {chords.map((c) => (
-          <div key={c} className={`transition-all rounded-2xl p-2 ${phase === 'running' && c === current ? 'ring-4 ring-brand-orange scale-105 bg-surface' : 'opacity-80'}`}>
+          <div key={c} className={`transition-all rounded-[12px] p-2 ${phase === 'running' && c === current ? 'ring-4 ring-tint scale-105 bg-surface' : 'opacity-80'}`}>
             <ChordDiagram chord={c} size={chords.length > 2 ? 100 : 130} />
           </div>
         ))}
       </div>
       {phase === 'idle' && (
         <div className="space-y-3">
-          <label className="flex items-center justify-center gap-2 text-sm font-bold text-muted"><input type="checkbox" checked={useMetro} onChange={(e) => setUseMetro(e.target.checked)} className="accent-brand-orange w-4 h-4" /> Metronome at {exercise.bpm ?? 60} BPM</label>
+          <label className="flex items-center justify-center gap-2 text-sm font-bold text-muted"><input type="checkbox" checked={useMetro} onChange={(e) => setUseMetro(e.target.checked)} className="accent-tint w-4 h-4" /> Metronome at {exercise.bpm ?? 60} BPM</label>
           <button onClick={start} className="btn-primary w-full h-14 text-lg">▶ Start 60 seconds</button>
           <p className="text-center text-xs text-muted font-semibold">Tap the big button (or space bar) every time you land the next chord cleanly.</p>
         </div>
@@ -70,13 +70,13 @@ export function ChordChange({ exercise, onComplete }: { exercise: Exercise; onCo
       {phase === 'running' && (
         <div>
           <div className="flex items-center justify-between mb-3 px-1">
-            <div className="text-3xl font-black tabular-nums">{left}s</div>
-            {useMetro && <div className="flex gap-1">{[0, 1, 2, 3].map((b) => <div key={b} className={`w-3 h-3 rounded-full ${beat === b ? 'bg-brand-orange' : 'bg-line'}`} />)}</div>}
-            <div className="text-3xl font-black tabular-nums text-brand-orange">{count}</div>
+            <div className="text-3xl font-bold tabular-nums">{left}s</div>
+            {useMetro && <div className="flex gap-1">{[0, 1, 2, 3].map((b) => <div key={b} className={`w-3 h-3 rounded-full ${beat === b ? 'bg-tint' : 'bg-line'}`} />)}</div>}
+            <div className="text-3xl font-bold tabular-nums text-tint">{count}</div>
           </div>
-          <button onPointerDown={(e) => { e.preventDefault(); bump(); }} className="w-full h-40 rounded-3xl bg-gradient-to-br from-brand-orange to-brand-purple text-white shadow-glow active:scale-[0.97] transition select-none touch-none">
+          <button onPointerDown={(e) => { e.preventDefault(); bump(); }} className="w-full h-40 rounded-[14px] bg-tint text-white active:scale-[0.97] transition select-none touch-none">
             <div className="text-sm font-bold opacity-80">now play</div>
-            <div className="text-4xl font-black">{nextChord.replace('sharp', '#')}</div>
+            <div className="text-4xl font-bold">{nextChord.replace('sharp', '#')}</div>
             <div className="text-xs font-bold opacity-80 mt-1">tap when you land it</div>
           </button>
           <button onClick={finish} className="btn-ghost w-full mt-3">Stop early</button>
@@ -84,7 +84,7 @@ export function ChordChange({ exercise, onComplete }: { exercise: Exercise; onCo
       )}
       {phase === 'done' && (
         <div className="card p-5 text-center animate-pop">
-          <div className="text-5xl font-black" style={{ color: score >= 1 ? '#35B779' : score >= 0.6 ? '#FFC857' : '#E75C62' }}>{count}</div>
+          <div className="text-5xl font-bold" style={{ color: score >= 1 ? 'rgb(var(--green))' : score >= 0.6 ? 'rgb(var(--yellow))' : 'rgb(var(--red))' }}>{count}</div>
           <div className="font-bold text-muted">clean changes in 60 seconds · target {target}</div>
           <div className="mt-2 text-sm font-semibold">{score >= 1 ? 'Target smashed! Your changes are getting automatic.' : score >= 0.6 ? 'Solid progress. A few more sessions and you will hit the target.' : 'Keep going – changes are the hardest part of early guitar. Slow and clean beats fast and sloppy.'}</div>
           <div className="flex gap-2 mt-4">

@@ -51,7 +51,7 @@ export function TabBlock({ tab, label, bpm = 80 }: { tab: string[]; label?: stri
   return (
     <div className="card p-3 sm:p-4 overflow-hidden">
       <div className="flex items-center justify-between mb-2 gap-2">
-        <div className="font-extrabold text-sm">{label ?? 'Tab'}</div>
+        <div className="font-semibold text-sm">{label ?? 'Tab'}</div>
         <button onClick={play} disabled={playing} className="btn-ghost !py-1 !px-3 text-xs">{playing ? '▶ Playing…' : '▶ Play'} <span className="text-muted">{bpm} bpm</span></button>
       </div>
       <div className="overflow-x-auto">
@@ -61,7 +61,7 @@ export function TabBlock({ tab, label, bpm = 80 }: { tab: string[]; label?: stri
               <span className="text-muted w-5 inline-block">{names[si]}</span>
               <span className="text-muted">|</span>
               {line.split('').map((ch, ci) => (
-                <span key={ci} className={`${ci === cursor ? 'bg-brand-orange text-white rounded-sm' : /\d/.test(ch) ? 'text-brand-purple dark:text-brand-yellow font-bold' : 'text-muted/70'}`}>{ch}</span>
+                <span key={ci} className={`${ci === cursor ? 'bg-tint text-white rounded-sm' : /\d/.test(ch) ? 'text-tint font-bold' : 'text-muted/70'}`}>{ch}</span>
               ))}
               <span className="text-muted">|</span>
             </div>

@@ -50,13 +50,13 @@ export function ChordBuild({ exercise, onComplete }: { exercise: Exercise; onCom
   return (
     <div>
       <RoundHeader round={i} total={chords.length} />
-      <div className="h3 text-center">Build <span className="text-brand-orange">{shape.name}</span></div>
+      <div className="h3 text-center">Build <span className="text-tint">{shape.name}</span></div>
       <p className="text-center text-sm text-muted font-semibold mb-3">Tap the fretboard to place dots. Tap above the nut to toggle open (O) / muted (✕).{base > 1 && ` Diagram starts at fret ${base}.`}</p>
       <div className="flex justify-center text-ink">
         <ChordDiagram chord={shape} size={220} showName={false} frets={frets} onTap={tap} highlightErrors={checked ?? undefined} playable={false} />
       </div>
       {checked && (
-        <div className={`mt-3 rounded-xl p-3 font-bold text-center animate-pop ${solved ? 'bg-brand-green/15 text-brand-green' : 'bg-brand-red/15 text-brand-red'}`}>
+        <div className={`mt-3 rounded-xl p-3 font-bold text-center animate-pop ${solved ? 'bg-sys-green/15 text-sys-green' : 'bg-sys-red/15 text-sys-red'}`}>
           {solved ? '✓ Perfect shape!' : `✗ ${checked.filter(Boolean).length} string${checked.filter(Boolean).length === 1 ? '' : 's'} wrong – red dots show mistakes.`}
         </div>
       )}

@@ -17,8 +17,8 @@ Then open http://localhost:5173. `npm run build` produces a static bundle in `di
 - **Learn** – 5 levels → 24 modules → 96 lessons, each with illustrated content (chord diagrams, fretboards, tab, strum patterns) and interactive exercises, plus a module assessment (60% knowledge, 40% practical, 80% to pass). Modules and lessons unlock sequentially.
 - **Exercise types** – knowledge quiz, chord recognition, chord builder, fretboard note finder, strum-pattern tapper, beat tapper, one-minute chord changes, tab play-along with metronome and self-rating, interval and chord-quality ear training.
 - **Practice** – an auto-built daily routine sized to the learner's minutes goal and level, a drill library by category, and a custom routine builder.
-- **Challenges** – five mini-games (Chord Flash, Fret Finder, Rhythm Hero, Ear Master, Chord Builder) with personal bests and a deterministic daily challenge with bonus XP.
-- **Achievements** – XP, 16 learner levels, streaks, 30 badges, practice heat-map and curriculum milestones.
+- **Games** (inside Practice) – five mini-games (Chord Flash, Fret Finder, Rhythm Hero, Ear Master, Chord Builder) with personal bests and a deterministic daily challenge with bonus XP.
+- **Progress** (inside Profile) – XP, 16 learner levels, streaks, 30 badges, practice heat-map and curriculum milestones.
 - **Guitar Tools** – microphone chromatic tuner, metronome (time signatures, subdivisions, tap tempo, speed trainer), chord library with playable diagrams, fretboard/scale explorer.
 - **Profile** – preferences (daily goal, goals, guitar, handedness which flips all diagrams, start level), light/dark/auto theme, sound toggle, activity history, JSON export and reset.
 
@@ -36,5 +36,9 @@ src/
   data/       curriculum (level1–5), chords, drills, challenges
   components/ shared UI, ChordDiagram, Fretboard, TabBlock, StrumPattern, Layout, exercises/
   pages/      Onboarding, Home, Learn, ModulePage, LessonPage, AssessmentPage,
-              Practice, Challenges, games/, Achievements, Tools + tools/, Profile
+              Practice (+ games/), Achievements (Progress), Tools + tools/, Profile
 ```
+
+## Design
+
+Minimal, Apple Human Interface Guidelines style: system font stack, iOS semantic colours (light and dark), inset grouped lists, a five-tab bottom bar (Today, Learn, Practice, Tools, Profile) and a single phone-width column that stays centred on desktop. Focused screens (lessons, assessments, practice sessions, games) hide the tab bar.

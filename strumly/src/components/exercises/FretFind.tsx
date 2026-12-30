@@ -45,14 +45,14 @@ export function FretFind({ exercise, onComplete }: { exercise: Exercise; onCompl
     }, 900);
   };
 
-  const hl = fb ? [{ string: fb.s, fret: fb.f, color: fb.ok ? '#35B779' : '#E75C62', label: noteNameAt(fb.s, fb.f) }] : [];
+  const hl = fb ? [{ string: fb.s, fret: fb.f, color: fb.ok ? 'rgb(var(--green))' : 'rgb(var(--red))', label: noteNameAt(fb.s, fb.f) }] : [];
 
   return (
     <div>
       <RoundHeader round={i} total={ROUNDS} score={correct} />
       <div className="h3 text-center mb-1">
-        Find <span className="text-brand-orange text-2xl">{p.note}</span>
-        {p.string !== null && <> on the <span className="text-brand-purple dark:text-brand-yellow">{STRING_NAMES[6 - p.string]} string</span> (string {p.string})</>}
+        Find <span className="text-tint text-2xl">{p.note}</span>
+        {p.string !== null && <> on the <span className="text-tint">{STRING_NAMES[6 - p.string]} string</span> (string {p.string})</>}
         {maxFret === 0 && <> — tap the open string</>}
       </div>
       <p className="text-center text-sm text-muted font-semibold mb-3">Tap the fretboard.</p>

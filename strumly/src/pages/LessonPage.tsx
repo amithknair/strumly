@@ -4,8 +4,8 @@ import { findLesson, isLessonUnlocked, lessonChords } from '../data/curriculum';
 import { useStore } from '../lib/store';
 import { ContentBlocks } from '../components/ContentBlocks';
 import { ExerciseRunner } from '../components/exercises/ExerciseRunner';
-import { Confetti, ProgressBar } from '../components/ui';
-import { blip } from '../lib/audio';
+import { ProgressBar } from '../components/ui';
+import { IconClose } from '../components/Icons';
 
 export function LessonPage() {
   const { id } = useParams();
@@ -16,15 +16,13 @@ export function LessonPage() {
   const startLevel = useStore((s) => s.startLevel);
   const completeLesson = useStore((s) => s.completeLesson);
   const learnChords = useStore((s) => s.learnChords);
-  const soundOn = useStore((s) => s.soundOn);
 
-  const [step, setStep] = useState(0); // 0 = content, 1..n = exercises, n+1 = summary
+  const [step, setStep] = useState(0);
   const [scores, setScores] = useState<number[]>([]);
   const started = useRef(Date.now());
   const saved = useRef(false);
-
   const steps = useMemo(() => (lesson ? 1 + lesson.exercises.length : 0), [lesson]);
-  useEffect(() => { window.scrollTo({ top: 0, behavior: 'smooth' }); }, [step]);
+  useEffect(() => { window.scrollTo({ top: 0 }); }, [step]);
 
   if (!lesson) return <Navigate to="/learn" replace />;
   if (!isLessonUnlocked(lesson.id, { lessons, assessments }, startLevel)) return <Navigate to={`/learn/module/${lesson.module.id}`} replace />;
@@ -32,13 +30,11 @@ export function LessonPage() {
   const isSummary = step === steps;
   const exerciseIdx = step - 1;
   const score = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : 1;
-  const earned = lesson.xp + lesson.exercises.reduce((a, e, i) => a + Math.round(e.xp * (scores[i] ?? 0)), 0);
 
   const onExerciseDone = (s: number) => {
     const ns = [...scores];
     ns[exerciseIdx] = s;
     setScores(ns);
-    if (soundOn) blip('ok');
     const nextStep = step + 1;
     if (nextStep === steps && !saved.current) {
       saved.current = true;
@@ -51,59 +47,50 @@ export function LessonPage() {
     setStep(nextStep);
   };
 
-  const nextLesson = (() => {
-    const i = lesson.module.lessons.findIndex((l) => l.id === lesson.id);
-    return lesson.module.lessons[i + 1];
-  })();
+  const i = lesson.module.lessons.findIndex((l) => l.id === lesson.id);
+  const nextLesson = lesson.module.lessons[i + 1];
 
   return (
-    <div className="max-w-3xl mx-auto">
-      {/* top bar */}
-      <div className="flex items-center gap-3 mb-5">
-        <Link to={`/learn/module/${lesson.module.id}`} className="w-9 h-9 rounded-full bg-surface2 flex items-center justify-center font-black shrink-0" aria-label="Back">✕</Link>
-        <div className="flex-1">
-          <ProgressBar value={(step + (isSummary ? 0 : 0)) / steps} color="bg-brand-green" />
-        </div>
-        <span className="text-xs font-bold text-muted shrink-0">{Math.min(step + 1, steps)}/{steps}</span>
+    <div>
+      <div className="sticky top-0 z-20 bg-bg/90 backdrop-blur-xl -mx-4 px-4 py-3 flex items-center gap-3">
+        <Link to={`/learn/module/${lesson.module.id}`} className="w-8 h-8 rounded-full bg-fill flex items-center justify-center text-muted" aria-label="Close"><IconClose /></Link>
+        <ProgressBar value={step / steps} className="flex-1" height="h-1" />
+        <span className="text-footnote text-muted tabular-nums">{Math.min(step + 1, steps)}/{steps}</span>
       </div>
 
       {step === 0 && (
         <div className="animate-slideUp">
-          <div className="label">{lesson.module.title} · Lesson</div>
-          <h1 className="h1 mb-1">{lesson.title}</h1>
-          <p className="text-muted font-semibold mb-5">{lesson.summary}</p>
-          <div className="rounded-2xl bg-brand-green/10 border border-brand-green/30 p-3 text-sm font-bold text-brand-green mb-6">🎯 By the end: {lesson.skill}</div>
+          <div className="text-footnote text-muted mt-2">{lesson.module.title}</div>
+          <h1 className="text-title1 font-bold tracking-tight">{lesson.title}</h1>
+          <p className="text-subhead text-muted mt-1 mb-5">{lesson.summary}</p>
           <ContentBlocks blocks={lesson.blocks} />
-          <div className="card p-4 mt-8 flex items-center justify-between gap-3">
-            <div>
-              <div className="font-extrabold">Ready to practise?</div>
-              <div className="text-sm text-muted font-semibold">{lesson.exercises.length} exercise{lesson.exercises.length === 1 ? '' : 's'} · up to +{lesson.xp + lesson.exercises.reduce((a, e) => a + e.xp, 0)} XP</div>
-            </div>
-            <button onClick={() => setStep(1)} className="btn-primary">Start exercises →</button>
+          <div className="mt-8">
+            <button onClick={() => setStep(1)} className="btn-primary w-full">Continue</button>
+            <p className="text-footnote text-muted text-center mt-2">{lesson.exercises.length} exercise{lesson.exercises.length === 1 ? '' : 's'}</p>
           </div>
         </div>
       )}
 
-      {step > 0 && !isSummary && <ExerciseRunner exercise={lesson.exercises[exerciseIdx]} onComplete={onExerciseDone} />}
+      {step > 0 && !isSummary && <div className="mt-2"><ExerciseRunner exercise={lesson.exercises[exerciseIdx]} onComplete={onExerciseDone} /></div>}
 
       {isSummary && (
-        <div className="text-center animate-pop">
-          <Confetti />
-          <div className="text-7xl mb-3">{score >= 0.8 ? '🎉' : score >= 0.5 ? '👏' : '💪'}</div>
-          <h1 className="h1">Lesson complete!</h1>
-          <p className="text-muted font-semibold mt-1">{score >= 0.8 ? 'Excellent work. That skill is yours now.' : score >= 0.5 ? 'Good progress. A quick replay later will lock it in.' : 'You got through it – repetition will make this feel easy.'}</p>
-          <div className="grid grid-cols-3 gap-3 mt-6 max-w-md mx-auto">
-            <div className="card p-4"><div className="text-2xl font-black text-brand-orange">+{earned}</div><div className="label">XP</div></div>
-            <div className="card p-4"><div className="text-2xl font-black text-brand-green">{Math.round(score * 100)}%</div><div className="label">Score</div></div>
-            <div className="card p-4"><div className="text-2xl font-black text-brand-purple dark:text-brand-yellow">{lesson.exercises.length}</div><div className="label">Exercises</div></div>
+        <div className="text-center animate-pop pt-10">
+          <div className="mx-auto w-16 h-16 rounded-full bg-sys-green/15 text-sys-green flex items-center justify-center">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
           </div>
-          <div className="card p-4 mt-4 max-w-md mx-auto text-left">
-            <div className="label mb-1">New skill unlocked</div>
-            <div className="font-extrabold">🎯 {lesson.skill}</div>
+          <h1 className="text-title1 font-bold mt-4">Lesson complete</h1>
+          <p className="text-subhead text-muted mt-1">{Math.round(score * 100)}% on the exercises</p>
+          <div className="card p-4 mt-6 text-left">
+            <div className="label">You can now</div>
+            <div className="text-body mt-1">{lesson.skill}</div>
           </div>
-          <div className="flex gap-2 justify-center mt-6">
-            <Link to={`/learn/module/${lesson.module.id}`} className="btn-ghost">Back to module</Link>
-            {nextLesson ? <button onClick={() => { nav(`/learn/lesson/${nextLesson.id}`); setStep(0); setScores([]); saved.current = false; started.current = Date.now(); }} className="btn-primary">Next lesson →</button> : <Link to={`/learn/assessment/${lesson.module.assessment.id}`} className="btn-primary">Take the assessment →</Link>}
+          <div className="mt-6 space-y-2">
+            {nextLesson ? (
+              <button onClick={() => { nav(`/learn/lesson/${nextLesson.id}`); setStep(0); setScores([]); saved.current = false; started.current = Date.now(); }} className="btn-primary w-full">Next lesson</button>
+            ) : (
+              <Link to={`/learn/assessment/${lesson.module.assessment.id}`} className="btn-primary w-full">Take the assessment</Link>
+            )}
+            <Link to={`/learn/module/${lesson.module.id}`} className="btn-outline w-full">Done</Link>
           </div>
         </div>
       )}

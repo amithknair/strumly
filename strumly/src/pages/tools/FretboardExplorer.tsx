@@ -23,8 +23,8 @@ export function FretboardExplorer() {
   return (
     <div className="space-y-4">
       <div className="card p-4 flex flex-wrap gap-3 items-center">
-        <div className="inline-flex rounded-xl bg-surface2 p-1 gap-1">
-          {([['scale', 'Scales'], ['notes', 'All notes'], ['blank', 'Blank']] as const).map(([v, l]) => <button key={v} onClick={() => setMode(v)} className={`px-3 py-1.5 rounded-lg text-sm font-bold ${mode === v ? 'bg-surface shadow-soft' : 'text-muted'}`}>{l}</button>)}
+        <div className="inline-flex rounded-xl bg-fill p-1 gap-1">
+          {([['scale', 'Scales'], ['notes', 'All notes'], ['blank', 'Blank']] as const).map(([v, l]) => <button key={v} onClick={() => setMode(v)} className={`px-3 py-1.5 rounded-lg text-sm font-bold ${mode === v ? 'bg-surface' : 'text-muted'}`}>{l}</button>)}
         </div>
         {mode === 'scale' && (
           <>
@@ -47,12 +47,12 @@ export function FretboardExplorer() {
         <div className="grid md:grid-cols-2 gap-4">
           <div className="card p-5">
             <div className="label">{root} {SCALES[scale].name}</div>
-            <div className="flex gap-2 flex-wrap mt-2">{notes.map((n, i) => <button key={n} onClick={() => playMidi(57 + ((NOTE_NAMES.indexOf(n as (typeof NOTE_NAMES)[number]) - 9 + 12) % 12), 0, 0.8)} className={`chip text-sm ${i === 0 ? 'bg-brand-orange text-white' : 'bg-brand-purple/15 text-brand-purple dark:text-brand-yellow'}`}>{n}</button>)}</div>
+            <div className="flex gap-2 flex-wrap mt-2">{notes.map((n, i) => <button key={n} onClick={() => playMidi(57 + ((NOTE_NAMES.indexOf(n as (typeof NOTE_NAMES)[number]) - 9 + 12) % 12), 0, 0.8)} className={`chip text-sm ${i === 0 ? 'bg-tint text-white' : 'bg-tint/15 text-tint'}`}>{n}</button>)}</div>
             <div className="text-xs text-muted font-semibold mt-3">Intervals: {SCALES[scale].intervals.map((i) => ['R', '♭2', '2', '♭3', '3', '4', '♭5', '5', '♭6', '6', '♭7', '7'][i]).join(' – ')}</div>
             <div className="text-xs text-muted font-semibold mt-1">Root frequency (A-string octave): {midiToFreq(45 + ((rootIdx - 9 + 12) % 12)).toFixed(1)} Hz</div>
           </div>
           <div className="card p-5 text-sm font-semibold text-ink/90">
-            <div className="font-extrabold mb-1">About this scale</div>
+            <div className="font-semibold mb-1">About this scale</div>
             <p>{SCALE_NOTES[scale]}</p>
           </div>
         </div>

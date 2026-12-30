@@ -39,7 +39,7 @@ export function EarInterval({ exercise, onComplete }: { exercise: Exercise; onCo
     <div>
       <RoundHeader round={i} total={ROUNDS} score={correct} />
       <div className="text-center mb-4">
-        <button onClick={play} className="w-28 h-28 rounded-full bg-gradient-to-br from-brand-purple to-brand-orange text-white text-4xl shadow-glow active:scale-95 transition">🔊</button>
+        <button onClick={play} className="w-28 h-28 rounded-full bg-tint text-white text-4xl active:scale-95 transition">🔊</button>
         <div className="text-sm font-bold text-muted mt-2">Tap to hear two notes. What interval is it?</div>
       </div>
       <OptionGrid options={options.map((o) => INTERVALS[o].name)} onPick={pick} picked={picked} answer={answer} disabled={!played} />
@@ -80,7 +80,7 @@ export function EarChord({ onComplete }: { exercise?: Exercise; onComplete: (s: 
     <div>
       <RoundHeader round={i} total={ROUNDS} score={correct} />
       <div className="text-center mb-4">
-        <button onClick={play} className="w-28 h-28 rounded-full bg-gradient-to-br from-brand-orange to-brand-yellow text-white text-4xl shadow-glow active:scale-95 transition">🔊</button>
+        <button onClick={play} className="w-28 h-28 rounded-full bg-tint text-white text-4xl active:scale-95 transition">🔊</button>
         <div className="text-sm font-bold text-muted mt-2">Tap to hear a chord. Is it major (bright) or minor (dark)?</div>
       </div>
       <OptionGrid options={['Major 😊', 'Minor 😢']} onPick={pick} picked={picked} answer={answer} disabled={!played} />

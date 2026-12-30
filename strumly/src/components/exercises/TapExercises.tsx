@@ -129,8 +129,8 @@ export function RhythmTap({ exercise, onComplete }: { exercise: Exercise; onComp
       <div className="flex justify-center gap-3 mb-5">
         {[0, 1, 2, 3].map((b) => {
           const h = eng.phase === 'playing' ? eng.hits[Math.floor(eng.slot / 4) * 4 + b] : null;
-          const col = h === 'perfect' ? 'bg-brand-green' : h === 'good' ? 'bg-brand-yellow' : h === 'miss' ? 'bg-brand-red' : 'bg-surface2';
-          return <div key={b} className={`w-14 h-14 rounded-2xl ${col} flex items-center justify-center text-xl font-black transition-all ${eng.phase === 'playing' && beat === b ? 'ring-4 ring-brand-orange scale-110' : ''}`}>{b + 1}</div>;
+          const col = h === 'perfect' ? 'bg-sys-green' : h === 'good' ? 'bg-sys-yellow' : h === 'miss' ? 'bg-sys-red' : 'bg-fill';
+          return <div key={b} className={`w-14 h-14 rounded-[12px] ${col} flex items-center justify-center text-xl font-bold transition-all ${eng.phase === 'playing' && beat === b ? 'ring-4 ring-tint scale-110' : ''}`}>{b + 1}</div>;
         })}
       </div>
       {eng.phase === 'idle' && <button onClick={eng.start} className="btn-primary w-full h-14 text-lg">▶ Start (1 bar count-in)</button>}
@@ -148,12 +148,12 @@ function Result({ score, hits, onDone, onRetry }: { score: number; hits: Hit[]; 
   const pct = Math.round(score * 100);
   return (
     <div className="card p-5 text-center animate-pop">
-      <div className="text-4xl font-black" style={{ color: pct >= 80 ? '#35B779' : pct >= 50 ? '#FFC857' : '#E75C62' }}>{pct}%</div>
+      <div className="text-4xl font-bold" style={{ color: pct >= 80 ? 'rgb(var(--green))' : pct >= 50 ? 'rgb(var(--yellow))' : 'rgb(var(--red))' }}>{pct}%</div>
       <div className="text-sm font-bold text-muted mt-1">timing accuracy</div>
       <div className="flex justify-center gap-4 mt-3 text-sm font-bold">
-        <span className="text-brand-green">● {perfect} perfect</span>
-        <span className="text-brand-yellow">● {good} good</span>
-        <span className="text-brand-red">● {miss} missed</span>
+        <span className="text-sys-green">● {perfect} perfect</span>
+        <span className="text-sys-yellow">● {good} good</span>
+        <span className="text-sys-red">● {miss} missed</span>
       </div>
       <div className="flex gap-2 mt-4">
         <button onClick={onRetry} className="btn-ghost flex-1">Try again</button>

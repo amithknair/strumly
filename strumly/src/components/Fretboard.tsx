@@ -82,7 +82,7 @@ export function Fretboard({ from = 0, to = 12, highlights = [], showNotes = fals
               const isRoot = cls === rootClass;
               return (
                 <g key={`${s}-${f}`}>
-                  <circle cx={fx(f)} cy={sy(s)} r={10} fill={isRoot ? '#FF783F' : '#7138C8'} opacity={isRoot ? 1 : 0.8} />
+                  <circle cx={fx(f)} cy={sy(s)} r={10} fill={isRoot ? 'rgb(var(--tint))' : 'rgb(var(--tint))'} opacity={isRoot ? 1 : 0.8} />
                   <text x={fx(f)} y={sy(s) + 3.5} textAnchor="middle" fontSize={9} fontWeight={800} fill="#fff">{name}</text>
                 </g>
               );
@@ -91,7 +91,7 @@ export function Fretboard({ from = 0, to = 12, highlights = [], showNotes = fals
         {/* highlights */}
         {highlights.map((hl, i) => (
           <g key={i}>
-            <circle cx={fx(hl.fret)} cy={sy(hl.string)} r={11} fill={hl.color ?? '#FF783F'} />
+            <circle cx={fx(hl.fret)} cy={sy(hl.string)} r={11} fill={hl.color ?? 'rgb(var(--tint))'} />
             <text x={fx(hl.fret)} y={sy(hl.string) + 4} textAnchor="middle" fontSize={10} fontWeight={900} fill="#fff">{hl.label ?? noteNameAt(hl.string, hl.fret)}</text>
           </g>
         ))}
@@ -110,7 +110,7 @@ export function Fretboard({ from = 0, to = 12, highlights = [], showNotes = fals
           Array.from({ length: 6 }).map((_, i) =>
             Array.from({ length: nFrets }).map((__, j) => {
               const s = i + 1, f = from + j;
-              return <rect key={`${s}-${f}`} x={fx(f) - fretW / 2} y={sy(s) - stringGap / 2} width={fretW} height={stringGap} fill="transparent" className="cursor-pointer hover:fill-brand-orange/10" onClick={() => tap(s, f)} />;
+              return <rect key={`${s}-${f}`} x={fx(f) - fretW / 2} y={sy(s) - stringGap / 2} width={fretW} height={stringGap} fill="transparent" className="cursor-pointer hover:fill-tint/10" onClick={() => tap(s, f)} />;
             }),
           )}
       </svg>

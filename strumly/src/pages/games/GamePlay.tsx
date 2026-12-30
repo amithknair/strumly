@@ -21,7 +21,7 @@ export function GamePlay() {
   const best = useStore((s) => s.challenges[id ?? '']?.best ?? 0);
   const [result, setResult] = useState<number | null>(null);
   const [key, setKey] = useState(0);
-  if (!game) return <Navigate to="/challenges" replace />;
+  if (!game) return <Navigate to="/practice" replace />;
   const daily = dailyChallenge(todayISO());
   const dailyTarget = isDaily && daily.game.id === game.id ? daily.target : null;
 
@@ -35,8 +35,8 @@ export function GamePlay() {
   return (
     <div className="max-w-3xl mx-auto">
       <div className="flex items-center gap-3 mb-4">
-        <Link to="/challenges" className="w-9 h-9 rounded-full bg-surface2 flex items-center justify-center font-black" aria-label="Back">✕</Link>
-        <div className="flex items-center gap-2"><span className="w-9 h-9 rounded-xl flex items-center justify-center text-xl text-white" style={{ background: game.color }}>{game.icon}</span><div><div className="font-black leading-tight">{game.title}</div><div className="text-xs font-bold text-muted">Best {best} {game.unit}{dailyTarget !== null && ` · daily target ${dailyTarget}`}</div></div></div>
+        <Link to="/practice" className="w-9 h-9 rounded-full bg-fill flex items-center justify-center font-bold" aria-label="Back">✕</Link>
+        <div className="flex items-center gap-2"><span className="w-9 h-9 rounded-xl flex items-center justify-center text-xl text-white" style={{ background: game.color }}>{game.icon}</span><div><div className="font-bold leading-tight">{game.title}</div><div className="text-xs font-bold text-muted">Best {best} {game.unit}{dailyTarget !== null && ` · daily target ${dailyTarget}`}</div></div></div>
       </div>
       {result === null ? (
         <div key={key}>
@@ -51,11 +51,11 @@ export function GamePlay() {
           {result > best && result > 0 && <Confetti />}
           <div className="text-6xl">{result >= best && result > 0 ? '🏆' : '🎮'}</div>
           <div className="label mt-2">{result > best ? 'New personal best!' : 'Round complete'}</div>
-          <div className="text-6xl font-black" style={{ color: game.color }}>{result}</div>
+          <div className="text-6xl font-bold" style={{ color: game.color }}>{result}</div>
           <div className="font-bold text-muted">{game.unit}</div>
-          {dailyTarget !== null && <div className={`chip mt-3 ${result >= dailyTarget ? 'bg-brand-green/15 text-brand-green' : 'bg-brand-red/15 text-brand-red'}`}>{result >= dailyTarget ? `Daily challenge complete! +${daily.bonusXp} XP bonus` : `Daily target ${dailyTarget} not reached`}</div>}
+          {dailyTarget !== null && <div className={`chip mt-3 ${result >= dailyTarget ? 'bg-sys-green/15 text-sys-green' : 'bg-sys-red/15 text-sys-red'}`}>{result >= dailyTarget ? `Daily challenge complete! +${daily.bonusXp} XP bonus` : `Daily target ${dailyTarget} not reached`}</div>}
           <div className="flex gap-2 justify-center mt-6">
-            <Link to="/challenges" className="btn-ghost">All challenges</Link>
+            <Link to="/practice" className="btn-ghost">All challenges</Link>
             <button onClick={() => { setResult(null); setKey((k) => k + 1); }} className="btn-primary">Play again</button>
           </div>
         </div>
@@ -67,8 +67,8 @@ export function GamePlay() {
 function Timer({ left, total }: { left: number; total: number }) {
   return (
     <div className="flex items-center gap-3 mb-4">
-      <div className="text-2xl font-black tabular-nums w-14">{left}s</div>
-      <div className="flex-1 h-2 rounded-full bg-line overflow-hidden"><div className={`h-2 rounded-full transition-all ${left < 10 ? 'bg-brand-red' : 'bg-brand-orange'}`} style={{ width: `${(left / total) * 100}%` }} /></div>
+      <div className="text-2xl font-bold tabular-nums w-14">{left}s</div>
+      <div className="flex-1 h-2 rounded-full bg-line overflow-hidden"><div className={`h-2 rounded-full transition-all ${left < 10 ? 'bg-sys-red' : 'bg-tint'}`} style={{ width: `${(left / total) * 100}%` }} /></div>
     </div>
   );
 }
@@ -121,12 +121,12 @@ function ChordFlash({ onDone }: { onDone: (s: number) => void }) {
   return (
     <div className="card p-5">
       <Timer left={left} total={45} />
-      <div className="flex justify-between text-sm font-bold mb-2"><span>Score <span className="text-brand-orange text-lg">{score}</span></span><span className="text-muted">🔥 streak {streak}</span></div>
+      <div className="flex justify-between text-sm font-bold mb-2"><span>Score <span className="text-tint text-lg">{score}</span></span><span className="text-muted">🔥 streak {streak}</span></div>
       <div className="flex justify-center text-ink my-2"><ChordDiagram chord={target} size={160} showName={false} hideFingers playable={false} /></div>
       <div className="grid grid-cols-2 gap-2">
         {options.map((o, i) => {
-          let cls = 'bg-surface2 hover:bg-line/60';
-          if (picked !== null) cls = i === answer ? 'bg-brand-green text-white' : i === picked ? 'bg-brand-red text-white' : 'bg-surface2 text-muted';
+          let cls = 'bg-fill active:bg-fill2';
+          if (picked !== null) cls = i === answer ? 'bg-sys-green text-white' : i === picked ? 'bg-sys-red text-white' : 'bg-fill text-muted';
           return <button key={o + i} onClick={() => pick(i)} className={`rounded-xl py-3 font-bold transition ${cls}`}>{o.replace('sharp', '#').replace('barre', ' (barre)')}</button>;
         })}
       </div>
@@ -159,8 +159,8 @@ function FretFinder({ onDone }: { onDone: (s: number) => void }) {
   return (
     <div className="card p-4">
       <Timer left={left} total={60} />
-      <div className="flex justify-between items-center mb-2"><div className="h3">Find <span className="text-brand-orange text-2xl">{prompt.note}</span> on the <span className="text-brand-purple dark:text-brand-yellow">{names[prompt.string - 1]}</span> string</div><div className="text-2xl font-black text-brand-orange">{score}</div></div>
-      <Fretboard from={0} to={12} compact onTap={tap} playable={false} highlights={fb ? [{ string: fb.s, fret: fb.f, color: fb.ok ? '#35B779' : '#E75C62' }] : []} />
+      <div className="flex justify-between items-center mb-2"><div className="h3">Find <span className="text-tint text-2xl">{prompt.note}</span> on the <span className="text-tint">{names[prompt.string - 1]}</span> string</div><div className="text-2xl font-bold text-tint">{score}</div></div>
+      <Fretboard from={0} to={12} compact onTap={tap} playable={false} highlights={fb ? [{ string: fb.s, fret: fb.f, color: fb.ok ? 'rgb(var(--green))' : 'rgb(var(--red))' }] : []} />
     </div>
   );
 }
@@ -216,11 +216,11 @@ function RhythmHero({ onDone }: { onDone: (s: number) => void }) {
   const barStart = Math.max(0, Math.floor(slot / 8)) * 8;
   return (
     <div className="card p-5">
-      <div className="flex justify-between text-sm font-bold mb-3"><span>Stage {stage + 1}/4 · {bpm} BPM</span><span className="text-brand-orange text-lg">{score}</span></div>
+      <div className="flex justify-between text-sm font-bold mb-3"><span>Stage {stage + 1}/4 · {bpm} BPM</span><span className="text-tint text-lg">{score}</span></div>
       <StrumPattern pattern={pattern} active={phase === 'play' && slot >= 0 ? slot % 8 : -1} hits={phase === 'play' ? hits.slice(barStart, barStart + 8) : undefined} />
       <div className="mt-5">
         {phase === 'ready' ? <button onClick={start} className="btn-primary w-full h-14 text-lg">▶ Stage {stage + 1} (1 bar count-in)</button> : (
-          <button onPointerDown={(e) => { e.preventDefault(); tap(); }} className="w-full h-40 rounded-3xl bg-gradient-to-br from-brand-green to-brand-purple text-white text-3xl font-black shadow-glow active:scale-[0.97] transition select-none touch-none">{slot < 0 ? 'Ready…' : 'TAP'}</button>
+          <button onPointerDown={(e) => { e.preventDefault(); tap(); }} className="w-full h-40 rounded-[14px] bg-tint text-white text-3xl font-bold active:scale-[0.97] transition select-none touch-none">{slot < 0 ? 'Ready…' : 'TAP'}</button>
         )}
       </div>
     </div>
@@ -265,15 +265,15 @@ function EarMaster({ onDone }: { onDone: (s: number) => void }) {
   };
   return (
     <div className="card p-5">
-      <div className="flex justify-between text-sm font-bold mb-3"><span>{'❤️'.repeat(lives)}{'🖤'.repeat(3 - lives)}</span><span className="text-brand-orange text-lg">{score} correct</span></div>
+      <div className="flex justify-between text-sm font-bold mb-3"><span>{'❤️'.repeat(lives)}{'🖤'.repeat(3 - lives)}</span><span className="text-tint text-lg">{score} correct</span></div>
       <div className="text-center my-4">
-        <button onClick={play} className="w-28 h-28 rounded-full bg-gradient-to-br from-brand-yellow to-brand-orange text-white text-4xl shadow-glow active:scale-95 transition">🔊</button>
+        <button onClick={play} className="w-28 h-28 rounded-full bg-tint text-white text-4xl active:scale-95 transition">🔊</button>
         <div className="text-sm font-bold text-muted mt-2">{q.kind === 'chord' ? 'What quality is this chord?' : 'What interval is this?'}</div>
       </div>
       <div className="grid grid-cols-2 gap-2">
         {q.options.map((o, i) => {
-          let cls = 'bg-surface2 hover:bg-line/60';
-          if (picked !== null) cls = i === q.answer ? 'bg-brand-green text-white' : i === picked ? 'bg-brand-red text-white' : 'bg-surface2 text-muted';
+          let cls = 'bg-fill active:bg-fill2';
+          if (picked !== null) cls = i === q.answer ? 'bg-sys-green text-white' : i === picked ? 'bg-sys-red text-white' : 'bg-fill text-muted';
           return <button key={o} disabled={!played} onClick={() => pick(i)} className={`rounded-xl py-3 font-bold transition disabled:opacity-50 ${cls}`}>{o}</button>;
         })}
       </div>
@@ -306,7 +306,7 @@ function ChordBuilderGame({ onDone }: { onDone: (s: number) => void }) {
   return (
     <div className="card p-5">
       <Timer left={left} total={90} />
-      <div className="flex justify-between items-center mb-2"><div className="h3">Build <span className="text-brand-orange">{shape.name}</span></div><div className="text-2xl font-black text-brand-orange">{score}</div></div>
+      <div className="flex justify-between items-center mb-2"><div className="h3">Build <span className="text-tint">{shape.name}</span></div><div className="text-2xl font-bold text-tint">{score}</div></div>
       <div className="flex justify-center text-ink"><ChordDiagram chord={shape} size={210} showName={false} frets={frets} onTap={(s, f) => { setFrets((p) => { const n = [...p]; n[s] = f; return n; }); setErrs(null); }} highlightErrors={errs ?? undefined} playable={false} /></div>
       <div className="flex gap-2 mt-3">
         <button onClick={check} className="btn-primary flex-1">Check</button>

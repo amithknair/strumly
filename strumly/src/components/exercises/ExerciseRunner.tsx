@@ -26,8 +26,8 @@ export function ExerciseRunner({ exercise, onComplete }: { exercise: Exercise; o
   return (
     <div className="card p-4 sm:p-6 animate-slideUp" key={exercise.id}>
       <div className="flex items-center gap-2 mb-1">
-        <span className="chip bg-brand-purple/10 text-brand-purple dark:text-brand-yellow">{meta.icon} {meta.label}</span>
-        <span className="chip bg-brand-yellow/30 text-brand-navy dark:text-brand-yellow">+{exercise.xp} XP</span>
+        <span className="chip bg-tint/10 text-tint">{meta.icon} {meta.label}</span>
+        <span className="chip bg-sys-yellow/30 text-ink">+{exercise.xp} XP</span>
       </div>
       <h2 className="h2 mb-1">{exercise.title}</h2>
       <p className="text-muted font-semibold mb-5">{exercise.instructions}</p>
