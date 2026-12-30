@@ -52,17 +52,24 @@ Every exercise except plain multiple-choice quizzes can listen to your guitar. T
 | Play along (tab) | Follow mode walks through the tab note by note and reports accuracy |
 | Ear training | Play the interval or a chord of the same quality back |
 
-## iOS app (Capacitor)
+## Install on your phone (iOS and Android)
 
-The `ios/` folder is a native wrapper around the same build, generated with Capacitor (Swift Package Manager, no CocoaPods needed). Requirements: Xcode with an iOS simulator runtime, and for a real iPhone an Apple ID signed in to Xcode.
+Strumly is a progressive web app: one build serves both platforms, installs from the browser, works offline and keeps all progress on the device. Host the `dist/` folder on any static host (see Deploying) and open its address on the phone.
 
-```bash
-npm run ios:open      # builds the web app, copies it into ios/, opens Xcode
-```
+- **iPhone / iPad**: open the address in Safari, tap Share, then *Add to Home Screen*. The app opens full screen with its own icon; the microphone, sounds and offline use all work in the installed app (iOS 16.4 or later).
+- **Android**: open the address in Chrome and accept the *Install app* prompt, or use the browser menu, *Install app*. 
 
-In Xcode pick a simulator or your plugged-in iPhone and press Run. For a device, select your team under Signing & Capabilities the first time; a free Apple ID installs for seven days, the Apple Developer Program is needed for TestFlight and the App Store. The microphone purpose string lives in `ios/App/App/Info.plist`; the icon and splash are generated from `resources/icon.svg` and `resources/splash.svg`. After changing web code run `npm run ios:sync` and build again in Xcode.
+Updates ship automatically: the next time the installed app is opened while online it picks up the new version. There is no 7-day expiry, no app store and no account.
 
-For fast iteration in the simulator, point the native shell at the Vite dev server instead of the bundled files: run `npm run dev`, then `CAP_DEV=1 npx cap sync ios` and build in Xcode. Edits hot-reload inside the simulator. Run a plain `npx cap sync ios` (or `npm run ios:sync`) before building for a device or a release, otherwise the app will try to load from localhost.
+## Deploying
+
+`npm run build` produces `dist/`, a static site with the service worker, manifest and icons. Deploy it to any static host over HTTPS (required for the microphone and for installation):
+
+- **Netlify / Cloudflare Pages**: build command `npm run build`, publish directory `dist`. The `_redirects` file routes deep links to the app.
+- **GitHub Pages**: the workflow in `.github/workflows/deploy.yml` builds and publishes on every push to the default branch. Project pages live under `/<repo>/`, which the workflow passes as `VITE_BASE`; `404.html` handles deep links.
+- **Anything else** (S3, nginx, a Raspberry Pi): serve `dist/` and send unknown paths to `index.html`.
+
+To host under a sub-path yourself, build with `VITE_BASE=/sub/path/ npm run build`.
 
 ## Design
 

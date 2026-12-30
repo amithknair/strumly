@@ -1,4 +1,3 @@
-import { Capacitor } from '@capacitor/core';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { listener, type Frame, type ListenStatus } from '../../lib/listen';
 import { midiToName } from '../../lib/music';
@@ -61,14 +60,12 @@ export function MicChip() {
   );
 }
 
-const NATIVE = Capacitor.isNativePlatform();
-
 /** Status line shown under the title when the mic is enabled */
 export function MicHint({ text }: { text: string }) {
   const { enabled, status } = useMic();
   if (!enabled) return null;
-  if (status === 'denied') return <p className="text-footnote text-sys-red mb-3">{NATIVE ? 'Microphone access is off for Strumly. Allow it in the Settings app (Privacy & Security › Microphone), then turn the mic on again.' : 'Microphone access was blocked. Allow it for this site in your browser, then turn the mic on again.'}</p>;
-  if (status === 'unsupported') return <p className="text-footnote text-sys-red mb-3">{NATIVE ? 'No microphone is available on this device.' : 'This browser cannot access a microphone.'}</p>;
+  if (status === 'denied') return <p className="text-footnote text-sys-red mb-3">Microphone access was blocked. Allow it for Strumly in your browser or phone settings, then turn the mic on again.</p>;
+  if (status === 'unsupported') return <p className="text-footnote text-sys-red mb-3">This browser cannot access a microphone.</p>;
   if (status === 'error') return <p className="text-footnote text-sys-red mb-3">The microphone could not be started. Make sure no other app is using it, then turn the mic on again.</p>;
   return <p className="text-footnote text-tint mb-3">{text}</p>;
 }

@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2732" height="2732" viewBox="0 0 2732 2732">
-  <rect width="2732" height="2732" fill="#F2F2F7"/>
-  <g transform="translate(1110 1110) scale(8)">
-    <path d="M32 4C18 4 6 12 6 24c0 16 18 36 26 36s26-20 26-36C58 12 46 4 32 4z" fill="#FF783F"/>
-    <g stroke="#F2F2F7" stroke-width="2.4" stroke-linecap="round">
-      <line x1="20" y1="22" x2="44" y2="22"/><line x1="18" y1="30" x2="46" y2="30"/><line x1="21" y1="38" x2="43" y2="38"/>
-    </g>
-  </g>
-</svg>

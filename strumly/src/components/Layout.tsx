@@ -1,7 +1,5 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
-import { Capacitor } from '@capacitor/core';
-import { StatusBar, Style } from '@capacitor/status-bar';
 import { useStore } from '../lib/store';
 import { badgeById } from '../lib/gamification';
 import { blip } from '../lib/audio';
@@ -22,8 +20,8 @@ export function useTheme() {
     const apply = () => {
       const dark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
       root.classList.toggle('dark', dark);
-      // native shell: keep the status-bar text readable against the in-app theme (the system setting alone would be wrong when the user forces Light/Dark)
-      if (Capacitor.isNativePlatform()) StatusBar.setStyle({ style: dark ? Style.Dark : Style.Light }).catch(() => {});
+      // installed web app: the status bar takes its colour from theme-color, so follow the in-app theme
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#000000' : '#F2F2F7');
     };
     apply();
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
@@ -42,7 +40,7 @@ export function Layout() {
 
   return (
     <div className="min-h-full flex flex-col max-w-[640px] mx-auto pt-safe">
-      {/* frosted status-bar backdrop so scrolled content does not collide with the clock (native only; 0 height on the web) */}
+      {/* frosted status-bar backdrop so scrolled content does not collide with the clock (0 height unless the page runs edge-to-edge) */}
       <div aria-hidden className="fixed top-0 inset-x-0 z-40 h-[env(safe-area-inset-top)] bg-bg/80 backdrop-blur-xl pointer-events-none" />
       <main className={`flex-1 px-4 ${immersive ? 'pb-[calc(1.5rem+env(safe-area-inset-bottom))]' : 'pb-[calc(6rem+env(safe-area-inset-bottom))]'}`}>
         <Outlet />
