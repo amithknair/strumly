@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --c-bg: 255 249 242;       /* soft cream */
+  --c-surface: 255 255 255;
+  --c-surface2: 255 241 229;
+  --c-ink: 23 35 59;         /* deep navy */
+  --c-muted: 94 104 128;
+  --c-line: 235 225 214;
+  color-scheme: light;
+}
+.dark {
+  --c-bg: 15 21 36;
+  --c-surface: 23 35 59;
+  --c-surface2: 33 47 76;
+  --c-ink: 247 242 235;
+  --c-muted: 160 170 192;
+  --c-line: 44 60 92;
+  color-scheme: dark;
+}
+
+html, body, #root { height: 100%; }
+body {
+  @apply bg-bg text-ink font-sans antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+* { scrollbar-width: thin; scrollbar-color: rgb(var(--c-line)) transparent; }
+
+@layer components {
+  .card { @apply bg-surface rounded-2xl border border-line shadow-soft; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-bold transition active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none select-none; }
+  .btn-primary { @apply btn bg-brand-orange text-white hover:brightness-105 shadow-glow; }
+  .btn-secondary { @apply btn bg-brand-purple text-white hover:brightness-110; }
+  .btn-ghost { @apply btn bg-surface2 text-ink hover:bg-line/60; }
+  .btn-outline { @apply btn border-2 border-line text-ink hover:border-brand-orange hover:text-brand-orange; }
+  .chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold; }
+  .input { @apply w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-ink outline-none focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/30; }
+  .h1 { @apply text-3xl md:text-4xl font-black tracking-tight; }
+  .h2 { @apply text-xl md:text-2xl font-extrabold tracking-tight; }
+  .h3 { @apply text-lg font-extrabold; }
+  .label { @apply text-xs font-bold uppercase tracking-wider text-muted; }
+}

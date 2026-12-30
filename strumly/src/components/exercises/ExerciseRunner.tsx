@@ -1,0 +1,52 @@
+import type { Exercise } from '../../lib/types';
+import { QuizExercise } from './QuizExercise';
+import { ChordQuiz } from './ChordQuiz';
+import { ChordBuild } from './ChordBuild';
+import { FretFind } from './FretFind';
+import { StrumTap, RhythmTap } from './TapExercises';
+import { ChordChange } from './ChordChange';
+import { TabPlay } from './TabPlay';
+import { EarInterval, EarChord } from './EarTraining';
+
+export const KIND_LABEL: Record<Exercise['kind'], { label: string; icon: string }> = {
+  'chord-quiz': { label: 'Chord recognition', icon: '👀' },
+  'chord-build': { label: 'Build the chord', icon: '🧩' },
+  'fret-find': { label: 'Fretboard', icon: '🎯' },
+  'strum-tap': { label: 'Strumming rhythm', icon: '🎵' },
+  'rhythm-tap': { label: 'Timing', icon: '🥁' },
+  'chord-change': { label: 'Chord changes', icon: '🔁' },
+  'tab-play': { label: 'Play along', icon: '🎸' },
+  'ear-interval': { label: 'Ear training', icon: '👂' },
+  'ear-chord': { label: 'Ear training', icon: '👂' },
+  quiz: { label: 'Knowledge check', icon: '💡' },
+};
+
+export function ExerciseRunner({ exercise, onComplete }: { exercise: Exercise; onComplete: (score: number) => void }) {
+  const meta = KIND_LABEL[exercise.kind];
+  return (
+    <div className="card p-4 sm:p-6 animate-slideUp" key={exercise.id}>
+      <div className="flex items-center gap-2 mb-1">
+        <span className="chip bg-brand-purple/10 text-brand-purple dark:text-brand-yellow">{meta.icon} {meta.label}</span>
+        <span className="chip bg-brand-yellow/30 text-brand-navy dark:text-brand-yellow">+{exercise.xp} XP</span>
+      </div>
+      <h2 className="h2 mb-1">{exercise.title}</h2>
+      <p className="text-muted font-semibold mb-5">{exercise.instructions}</p>
+      <Body exercise={exercise} onComplete={onComplete} />
+    </div>
+  );
+}
+
+function Body({ exercise, onComplete }: { exercise: Exercise; onComplete: (s: number) => void }) {
+  switch (exercise.kind) {
+    case 'quiz': return <QuizExercise questions={exercise.questions ?? []} onComplete={onComplete} />;
+    case 'chord-quiz': return <ChordQuiz exercise={exercise} onComplete={onComplete} />;
+    case 'chord-build': return <ChordBuild exercise={exercise} onComplete={onComplete} />;
+    case 'fret-find': return <FretFind exercise={exercise} onComplete={onComplete} />;
+    case 'strum-tap': return <StrumTap exercise={exercise} onComplete={onComplete} />;
+    case 'rhythm-tap': return <RhythmTap exercise={exercise} onComplete={onComplete} />;
+    case 'chord-change': return <ChordChange exercise={exercise} onComplete={onComplete} />;
+    case 'tab-play': return <TabPlay exercise={exercise} onComplete={onComplete} />;
+    case 'ear-interval': return <EarInterval exercise={exercise} onComplete={onComplete} />;
+    case 'ear-chord': return <EarChord exercise={exercise} onComplete={onComplete} />;
+  }
+}
