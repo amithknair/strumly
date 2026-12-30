@@ -54,7 +54,7 @@ Every exercise except plain multiple-choice quizzes can listen to your guitar. T
 
 ## Install on your phone (iOS and Android)
 
-Strumly is a progressive web app: one build serves both platforms, installs from the browser, works offline and keeps all progress on the device. Host the `dist/` folder on any static host (see Deploying) and open its address on the phone.
+Strumly is a progressive web app: one build serves both platforms, installs from the browser, works offline and keeps all progress on the device. The live app is at **https://amithknair.github.io/strumly/** (published from this repository by GitHub Pages); open that address on the phone.
 
 - **iPhone / iPad**: open the address in Safari, tap Share, then *Add to Home Screen*. The app opens full screen with its own icon; the microphone, sounds and offline use all work in the installed app (iOS 16.4 or later).
 - **Android**: open the address in Chrome and accept the *Install app* prompt, or use the browser menu, *Install app*. 
