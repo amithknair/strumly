@@ -1,5 +1,7 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { StatusBar, Style } from '@capacitor/status-bar';
 import { useStore } from '../lib/store';
 import { badgeById } from '../lib/gamification';
 import { blip } from '../lib/audio';
@@ -20,6 +22,8 @@ export function useTheme() {
     const apply = () => {
       const dark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
       root.classList.toggle('dark', dark);
+      // native shell: keep the status-bar text readable against the in-app theme (the system setting alone would be wrong when the user forces Light/Dark)
+      if (Capacitor.isNativePlatform()) StatusBar.setStyle({ style: dark ? Style.Dark : Style.Light }).catch(() => {});
     };
     apply();
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
@@ -33,15 +37,19 @@ export function Layout() {
   const loc = useLocation();
   // focused screens hide the tab bar
   const immersive = /^\/learn\/(lesson|assessment)\//.test(loc.pathname) || /^\/practice\/play\//.test(loc.pathname) || /^\/practice\/session/.test(loc.pathname);
+  // a new screen starts at the top (the web view keeps the scroll offset across routes otherwise)
+  useEffect(() => { window.scrollTo(0, 0); }, [loc.pathname]);
 
   return (
     <div className="min-h-full flex flex-col max-w-[640px] mx-auto pt-safe">
-      <main className={`flex-1 px-4 ${immersive ? 'pb-6' : 'pb-24'}`}>
+      {/* frosted status-bar backdrop so scrolled content does not collide with the clock (native only; 0 height on the web) */}
+      <div aria-hidden className="fixed top-0 inset-x-0 z-40 h-[env(safe-area-inset-top)] bg-bg/80 backdrop-blur-xl pointer-events-none" />
+      <main className={`flex-1 px-4 ${immersive ? 'pb-[calc(1.5rem+env(safe-area-inset-bottom))]' : 'pb-[calc(6rem+env(safe-area-inset-bottom))]'}`}>
         <Outlet />
       </main>
       {!immersive && (
-        <nav className="fixed bottom-0 inset-x-0 z-30 border-t border-line bg-bg/80 backdrop-blur-xl">
-          <div className="max-w-[640px] mx-auto flex justify-around h-[49px] pb-safe">
+        <nav className="fixed bottom-0 inset-x-0 z-30 border-t border-line bg-bg/80 backdrop-blur-xl pb-safe">
+          <div className="max-w-[640px] mx-auto flex justify-around h-[49px]">
             {NAV.map(({ to, label, Icon }) => (
               <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => `flex flex-col items-center justify-center gap-0.5 flex-1 text-caption2 font-medium ${isActive ? 'text-tint' : 'text-muted'}`}>
                 <Icon />
@@ -77,3 +85,4 @@ function BadgeToasts() {
     </div>
   );
 }
+

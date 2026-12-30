@@ -14,7 +14,7 @@ export interface Frame {
   chroma: Float32Array;   // 12 pitch classes, max-normalised
   onset: boolean;         // a new attack started in this frame
 }
-export type ListenStatus = 'idle' | 'starting' | 'listening' | 'denied' | 'unsupported';
+export type ListenStatus = 'idle' | 'starting' | 'listening' | 'denied' | 'unsupported' | 'error';
 type Sub = (f: Frame) => void;
 
 const FRAME_MS = 40;
@@ -67,8 +67,10 @@ class Listener {
       this.avgRms = 0; this.prevRms = 0; this.pendingOnset = null; this.lastOnsetT = -1;
       this.timer = window.setInterval(() => this.tick(), FRAME_MS);
       this.setStatus('listening');
-    } catch {
-      this.setStatus('denied');
+    } catch (e) {
+      // only a refused permission is "blocked"; a busy or missing device is a different problem
+      const name = (e as { name?: string } | null)?.name ?? '';
+      this.setStatus(name === 'NotAllowedError' || name === 'SecurityError' || name === 'PermissionDeniedError' ? 'denied' : 'error');
     }
     return this.status;
   }

@@ -62,6 +62,8 @@ npm run ios:open      # builds the web app, copies it into ios/, opens Xcode
 
 In Xcode pick a simulator or your plugged-in iPhone and press Run. For a device, select your team under Signing & Capabilities the first time; a free Apple ID installs for seven days, the Apple Developer Program is needed for TestFlight and the App Store. The microphone purpose string lives in `ios/App/App/Info.plist`; the icon and splash are generated from `resources/icon.svg` and `resources/splash.svg`. After changing web code run `npm run ios:sync` and build again in Xcode.
 
+For fast iteration in the simulator, point the native shell at the Vite dev server instead of the bundled files: run `npm run dev`, then `CAP_DEV=1 npx cap sync ios` and build in Xcode. Edits hot-reload inside the simulator. Run a plain `npx cap sync ios` (or `npm run ios:sync`) before building for a device or a release, otherwise the app will try to load from localhost.
+
 ## Design
 
 Minimal, Apple Human Interface Guidelines style: system font stack, iOS semantic colours (light and dark), inset grouped lists, a five-tab bottom bar (Today, Learn, Practice, Tools, Profile) and a single phone-width column that stays centred on desktop. Focused screens (lessons, assessments, practice sessions, games) hide the tab bar.
