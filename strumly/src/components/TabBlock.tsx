@@ -24,7 +24,7 @@ export function parseTab(lines: string[]) {
   return cols;
 }
 
-export function TabBlock({ tab, label, bpm = 80 }: { tab: string[]; label?: string; bpm?: number }) {
+export function TabBlock({ tab, label, bpm = 80, highlight }: { tab: string[]; label?: string; bpm?: number; highlight?: number }) {
   const [cursor, setCursor] = useState(-1);
   const [playing, setPlaying] = useState(false);
   const soundOn = useStore((s) => s.soundOn);
@@ -61,7 +61,7 @@ export function TabBlock({ tab, label, bpm = 80 }: { tab: string[]; label?: stri
               <span className="text-muted w-5 inline-block">{names[si]}</span>
               <span className="text-muted">|</span>
               {line.split('').map((ch, ci) => (
-                <span key={ci} className={`${ci === cursor ? 'bg-tint text-white rounded-sm' : /\d/.test(ch) ? 'text-tint font-bold' : 'text-muted/70'}`}>{ch}</span>
+                <span key={ci} className={`${ci === cursor || (cursor < 0 && ci === highlight) ? 'bg-tint text-white rounded-sm' : /\d/.test(ch) ? 'text-tint font-bold' : 'text-muted/70'}`}>{ch}</span>
               ))}
               <span className="text-muted">|</span>
             </div>

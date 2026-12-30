@@ -8,6 +8,7 @@ import { ChordChange } from './ChordChange';
 import { TabPlay } from './TabPlay';
 import { EarInterval, EarChord } from './EarTraining';
 import { StaffRead } from './StaffRead';
+import { MicChip, MicProvider, micSupported } from './Mic';
 
 export const KIND_LABEL: Record<Exercise['kind'], { label: string; icon: string }> = {
   'chord-quiz': { label: 'Chord recognition', icon: '👀' },
@@ -25,16 +26,21 @@ export const KIND_LABEL: Record<Exercise['kind'], { label: string; icon: string 
 
 export function ExerciseRunner({ exercise, onComplete }: { exercise: Exercise; onComplete: (score: number) => void }) {
   const meta = KIND_LABEL[exercise.kind];
+  const mic = micSupported(exercise.kind);
   return (
-    <div className="card p-4 sm:p-6 animate-slideUp" key={exercise.id}>
-      <div className="flex items-center gap-2 mb-1">
-        <span className="chip bg-tint/10 text-tint">{meta.icon} {meta.label}</span>
-        <span className="chip bg-sys-yellow/30 text-ink">+{exercise.xp} XP</span>
+    <MicProvider supported={mic}>
+      <div className="card p-4 sm:p-6 animate-slideUp" key={exercise.id}>
+        <div className="flex items-center gap-2 mb-1">
+          <span className="chip bg-tint/10 text-tint">{meta.icon} {meta.label}</span>
+          {exercise.xp > 0 && <span className="chip bg-sys-yellow/30 text-ink">+{exercise.xp} XP</span>}
+          <span className="flex-1" />
+          {mic && <MicChip />}
+        </div>
+        <h2 className="h2 mb-1">{exercise.title}</h2>
+        <p className="text-muted font-semibold mb-5">{exercise.instructions}</p>
+        <Body exercise={exercise} onComplete={onComplete} />
       </div>
-      <h2 className="h2 mb-1">{exercise.title}</h2>
-      <p className="text-muted font-semibold mb-5">{exercise.instructions}</p>
-      <Body exercise={exercise} onComplete={onComplete} />
-    </div>
+    </MicProvider>
   );
 }
 

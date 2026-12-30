@@ -46,6 +46,10 @@ export function Profile() {
         <div className="row"><span className="flex-1">Sounds</span><Toggle on={s.soundOn} onChange={s.setSound} /></div>
       </Group>
 
+      <Group title="Microphone" footer="Exercises listen to your guitar and grade what you play: pitch, chords and timing. You can also switch it on or off inside any exercise. Audio is analysed on this device and never recorded or sent anywhere.">
+        <div className="row"><span className="flex-1">Microphone feedback</span><Toggle on={s.micOn} onChange={s.setMic} /></div>
+      </Group>
+
       <Group title="Data" footer="Everything is stored on this device. Nothing is sent anywhere.">
         <Row onClick={() => { const blob = new Blob([JSON.stringify(useStore.getState(), null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'strumly-progress.json'; a.click(); }} title={<span className="text-tint">Export progress</span>} />
         <Row onClick={() => setConfirm('progress')} title={<span className="text-sys-red">Reset progress</span>} />

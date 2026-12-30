@@ -39,6 +39,19 @@ src/
               Practice (+ games/), Achievements (Progress), Tools + tools/, Profile
 ```
 
+## Microphone feedback (optional)
+
+Every exercise except plain multiple-choice quizzes can listen to your guitar. Turn it on with the Mic chip in an exercise header or under Profile → Microphone. `src/lib/listen.ts` runs autocorrelation pitch detection, a 12-bin chroma for chord matching and energy-based onset detection, all in the browser; nothing is recorded or uploaded.
+
+| Exercise | What the mic does |
+| --- | --- |
+| Find the note, staff reading | Play the note; pitch is checked (any string) |
+| Build the chord, chord recognition | Strum the chord; chroma is matched against the candidate shapes |
+| Chord changes | A strum that sounds like the next chord counts as a clean change |
+| Strumming and timing | Each attack counts as a tap and is graded against the beat (use headphones) |
+| Play along (tab) | Follow mode walks through the tab note by note and reports accuracy |
+| Ear training | Play the interval or a chord of the same quality back |
+
 ## Design
 
 Minimal, Apple Human Interface Guidelines style: system font stack, iOS semantic colours (light and dark), inset grouped lists, a five-tab bottom bar (Today, Learn, Practice, Tools, Profile) and a single phone-width column that stays centred on desktop. Focused screens (lessons, assessments, practice sessions, games) hide the tab bar.

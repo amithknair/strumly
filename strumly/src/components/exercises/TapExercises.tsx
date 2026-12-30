@@ -5,6 +5,10 @@ import { parseStrum } from '../../lib/music';
 import { StrumPattern } from '../StrumPattern';
 import { BigButton } from './common';
 import { useStore } from '../../lib/store';
+import { MicHint, useMicFrames } from './Mic';
+
+// a mic onset is confirmed one analysis frame after the attack, so pull the tap time back a little
+const MIC_LATENCY = 0.06;
 
 type Hit = 'perfect' | 'good' | 'miss' | null;
 
@@ -61,9 +65,9 @@ function useTapEngine(bpm: number, bars: number, slotsPerBar: number, active: bo
     }, endT));
   };
 
-  const tap = () => {
+  const tap = (at?: number) => {
     if (phase !== 'playing' && phase !== 'countin') return;
-    const t = now();
+    const t = at ?? now();
     // find nearest expected slot
     let best = -1, bestD = Infinity;
     slotTimes.current.forEach((st, i) => {
@@ -94,22 +98,29 @@ function useTapEngine(bpm: number, bars: number, slotsPerBar: number, active: bo
   return { phase, slot, hits, score, start, tap };
 }
 
+/** Strums or taps picked up by the microphone count as taps */
+function useMicTaps(eng: { phase: string; tap: (at?: number) => void }) {
+  return useMicFrames((f) => { if (f.onset) eng.tap(now() - MIC_LATENCY); }, eng.phase === 'playing' || eng.phase === 'countin');
+}
+
 export function StrumTap({ exercise, onComplete }: { exercise: Exercise; onComplete: (s: number) => void }) {
   const pattern = exercise.pattern ?? 'D - D U - U D U';
   const slots = parseStrum(pattern);
   const bpm = exercise.bpm ?? 70;
   const bars = exercise.bars ?? 4;
   const eng = useTapEngine(bpm, bars, slots.length, slots.map((s) => s !== '-'));
+  const listening = useMicTaps(eng);
   const barHits = eng.phase === 'done' ? undefined : eng.hits.slice(Math.max(0, Math.floor(eng.slot / slots.length)) * slots.length, Math.max(0, Math.floor(eng.slot / slots.length)) * slots.length + slots.length);
 
   return (
     <div>
-      <div className="text-center text-sm text-muted font-bold mb-3">{bpm} BPM · {bars} bars · tap on ⬇ and ⬆ only</div>
+      <MicHint text="Strum your guitar on the marked slots; each strum counts as a tap. Headphones keep the metronome out of the mic." />
+      <div className="text-center text-sm text-muted font-bold mb-3">{bpm} BPM · {bars} bars · {listening ? 'strum' : 'tap'} on ⬇ and ⬆ only</div>
       <StrumPattern pattern={pattern} active={eng.phase === 'playing' ? eng.slot % slots.length : -1} hits={barHits} />
       <div className="mt-5">
         {eng.phase === 'idle' && <button onClick={eng.start} className="btn-primary w-full h-14 text-lg">▶ Start (1 bar count-in)</button>}
         {(eng.phase === 'countin' || eng.phase === 'playing') && (
-          <BigButton onClick={eng.tap}>{eng.phase === 'countin' ? `Get ready… ${Math.max(1, Math.ceil((eng.slot + slots.length + 1) / (slots.length / 4)))}` : 'TAP'}</BigButton>
+          <BigButton onClick={() => eng.tap()}>{eng.phase === 'countin' ? `Get ready… ${Math.max(1, Math.ceil((eng.slot + slots.length + 1) / (slots.length / 4)))}` : listening ? 'STRUM' : 'TAP'}</BigButton>
         )}
         {eng.phase === 'done' && <Result score={eng.score} hits={eng.hits} onDone={() => onComplete(eng.score)} onRetry={eng.start} />}
       </div>
@@ -122,10 +133,12 @@ export function RhythmTap({ exercise, onComplete }: { exercise: Exercise; onComp
   const bpm = exercise.bpm ?? 80;
   const bars = exercise.bars ?? 4;
   const eng = useTapEngine(bpm, bars, 4, [true, true, true, true]);
+  const listening = useMicTaps(eng);
   const beat = eng.slot % 4;
   return (
     <div>
-      <div className="text-center text-sm text-muted font-bold mb-3">{bpm} BPM · {bars} bars · tap on every click</div>
+      <MicHint text="Play a muted strum or a single note on every click. Headphones keep the metronome out of the mic." />
+      <div className="text-center text-sm text-muted font-bold mb-3">{bpm} BPM · {bars} bars · {listening ? 'play' : 'tap'} on every click</div>
       <div className="flex justify-center gap-3 mb-5">
         {[0, 1, 2, 3].map((b) => {
           const h = eng.phase === 'playing' ? eng.hits[Math.floor(eng.slot / 4) * 4 + b] : null;
@@ -134,7 +147,7 @@ export function RhythmTap({ exercise, onComplete }: { exercise: Exercise; onComp
         })}
       </div>
       {eng.phase === 'idle' && <button onClick={eng.start} className="btn-primary w-full h-14 text-lg">▶ Start (1 bar count-in)</button>}
-      {(eng.phase === 'countin' || eng.phase === 'playing') && <BigButton onClick={eng.tap}>{eng.phase === 'countin' ? 'Get ready…' : 'TAP'}</BigButton>}
+      {(eng.phase === 'countin' || eng.phase === 'playing') && <BigButton onClick={() => eng.tap()}>{eng.phase === 'countin' ? 'Get ready…' : listening ? 'PLAY' : 'TAP'}</BigButton>}
       {eng.phase === 'done' && <Result score={eng.score} hits={eng.hits} onDone={() => onComplete(eng.score)} onRetry={eng.start} />}
       <p className="text-center text-xs text-muted mt-3 font-semibold">Tip: press the space bar on desktop.</p>
     </div>

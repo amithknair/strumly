@@ -1,8 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Exercise } from '../../lib/types';
 import { ChordDiagram } from '../ChordDiagram';
 import { Metronome, blip } from '../../lib/audio';
 import { useStore } from '../../lib/store';
+import { CHORDS } from '../../data/chords';
+import { createChordCapture, matchChord } from '../../lib/listen';
+import { Heard, MicHint, useMicFrames } from './Mic';
 
 const DURATION = 60;
 
@@ -17,6 +20,8 @@ export function ChordChange({ exercise, onComplete }: { exercise: Exercise; onCo
   const metro = useRef<Metronome | null>(null);
   const timer = useRef<number | null>(null);
   const soundOn = useStore((s) => s.soundOn);
+  const [heard, setHeard] = useState<{ text: string; ok: boolean | null } | null>(null);
+  const capture = useMemo(() => createChordCapture(280), []);
 
   const start = () => {
     setCount(0); setLeft(DURATION); setPhase('running');
@@ -49,9 +54,19 @@ export function ChordChange({ exercise, onComplete }: { exercise: Exercise; onCo
   const score = Math.min(1, count / target);
   const current = chords[count % chords.length];
   const nextChord = chords[(count + 1) % chords.length];
+  // microphone: a strum that sounds like the chord you are moving to counts as a clean change
+  const listening = useMicFrames((f) => {
+    const ch = capture(f);
+    if (!ch) return;
+    const m = matchChord(ch, chords.map((c) => CHORDS[c]));
+    if (!m || m.score < 0.6) return;
+    if (m.shape.id === nextChord) { setHeard({ text: `Heard ${m.shape.name}`, ok: true }); bump(); }
+    else setHeard({ text: `Heard ${m.shape.name}, waiting for ${CHORDS[nextChord].name}`, ok: false });
+  }, phase === 'running');
 
   return (
     <div>
+      <MicHint text="Strum each chord as you land it; the mic counts the change when it hears the right chord." />
       <div className="text-center text-sm text-muted font-bold mb-3">One-minute changes · target {target}</div>
       <div className="flex justify-center items-end gap-4 sm:gap-8 mb-4 text-ink">
         {chords.map((c) => (
@@ -77,8 +92,9 @@ export function ChordChange({ exercise, onComplete }: { exercise: Exercise; onCo
           <button onPointerDown={(e) => { e.preventDefault(); bump(); }} className="w-full h-40 rounded-[14px] bg-tint text-white active:scale-[0.97] transition select-none touch-none">
             <div className="text-sm font-bold opacity-80">now play</div>
             <div className="text-4xl font-bold">{nextChord.replace('sharp', '#')}</div>
-            <div className="text-xs font-bold opacity-80 mt-1">tap when you land it</div>
+            <div className="text-xs font-bold opacity-80 mt-1">{listening ? 'strum it, or tap when you land it' : 'tap when you land it'}</div>
           </button>
+          <Heard text={heard?.text ?? null} ok={heard?.ok} />
           <button onClick={finish} className="btn-ghost w-full mt-3">Stop early</button>
         </div>
       )}

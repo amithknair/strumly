@@ -11,6 +11,7 @@ export interface StrumlyState {
   startLevel: number; // 1-based
   theme: Theme;
   soundOn: boolean;
+  micOn: boolean;
 
   // progress
   xp: number;
@@ -34,6 +35,7 @@ export interface StrumlyState {
   finishOnboarding: (startLevel: number, placementDone: boolean) => void;
   setTheme: (t: Theme) => void;
   setSound: (b: boolean) => void;
+  setMic: (b: boolean) => void;
   completeLesson: (lessonId: string, score: number, xp: number, minutes: number, label: string) => void;
   recordAssessment: (id: string, score: number, passMark: number, xp: number, label: string) => boolean;
   learnChords: (ids: string[]) => void;
@@ -148,12 +150,14 @@ export const useStore = create<StrumlyState>()(
         startLevel: 1,
         theme: 'system' as Theme,
         soundOn: true,
+        micOn: false,
         ...initialProgress,
 
         setProfile: (p) => set({ profile: p }),
         finishOnboarding: (startLevel, placementDone) => set({ onboarded: true, startLevel, placementDone }),
         setTheme: (theme) => set({ theme }),
         setSound: (soundOn) => set({ soundOn }),
+        setMic: (micOn) => set({ micOn }),
 
         completeLesson: (lessonId, score, xp, minutes, label) => {
           const s = get();
