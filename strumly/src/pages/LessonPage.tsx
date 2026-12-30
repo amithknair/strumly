@@ -52,7 +52,7 @@ export function LessonPage() {
 
   return (
     <div>
-      <div className="sticky top-0 z-20 bg-bg/90 backdrop-blur-xl -mx-4 px-4 py-3 flex items-center gap-3">
+      <div className="sticky-top z-20 bg-bg/90 backdrop-blur-xl -mx-4 px-4 py-3 flex items-center gap-3">
         <Link to={`/learn/module/${lesson.module.id}`} className="w-8 h-8 rounded-full bg-fill flex items-center justify-center text-muted" aria-label="Close"><IconClose /></Link>
         <ProgressBar value={step / steps} className="flex-1" height="h-1" />
         <span className="text-footnote text-muted tabular-nums">{Math.min(step + 1, steps)}/{steps}</span>

@@ -35,7 +35,7 @@ export function Layout() {
   const immersive = /^\/learn\/(lesson|assessment)\//.test(loc.pathname) || /^\/practice\/play\//.test(loc.pathname) || /^\/practice\/session/.test(loc.pathname);
 
   return (
-    <div className="min-h-full flex flex-col max-w-[640px] mx-auto">
+    <div className="min-h-full flex flex-col max-w-[640px] mx-auto pt-safe">
       <main className={`flex-1 px-4 ${immersive ? 'pb-6' : 'pb-24'}`}>
         <Outlet />
       </main>
@@ -69,7 +69,7 @@ function BadgeToasts() {
   if (!newBadges.length) return null;
   const b = badgeById(newBadges[0]);
   return (
-    <div className="fixed top-3 inset-x-0 z-[60] flex justify-center px-4 pointer-events-none">
+    <div className="fixed top-3 inset-x-0 z-[60] pt-safe flex justify-center px-4 pointer-events-none">
       <div className="bg-surface rounded-full shadow-[0_6px_24px_rgba(0,0,0,0.15)] px-4 py-2.5 flex items-center gap-3 animate-slideUp">
         <span className="text-xl leading-none">{b.icon}</span>
         <div className="leading-tight"><div className="text-footnote text-muted">Achievement</div><div className="text-subhead font-semibold">{b.title}</div></div>

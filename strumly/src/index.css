@@ -37,9 +37,11 @@
 }
 
 html, body, #root { height: 100%; }
+html { -webkit-text-size-adjust: 100%; overscroll-behavior-y: none; }
 body {
   @apply bg-bg text-ink font-sans antialiased text-body;
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
   font-feature-settings: 'cv11', 'ss01';
 }
 * { scrollbar-width: thin; scrollbar-color: rgb(var(--fill) / 0.4) transparent; }
@@ -57,6 +59,10 @@ select, input { font: inherit; }
   .bg-line\/70 { background-color: rgb(var(--separator) / 0.2); }
   .bg-line\/50 { background-color: rgb(var(--separator) / 0.15); }
   .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+  .pt-safe { padding-top: env(safe-area-inset-top); }
+  /* sticky bars sit below the notch and paint the area behind the status bar */
+  .sticky-top { position: sticky; top: env(safe-area-inset-top); }
+  .sticky-top::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: env(safe-area-inset-top); background: inherit; backdrop-filter: inherit; -webkit-backdrop-filter: inherit; }
 }
 
 @layer components {

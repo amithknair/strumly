@@ -48,7 +48,7 @@ export function AssessmentPage() {
 
   return (
     <div>
-      <div className="sticky top-0 z-20 bg-bg/90 backdrop-blur-xl -mx-4 px-4 py-3 flex items-center gap-3">
+      <div className="sticky-top z-20 bg-bg/90 backdrop-blur-xl -mx-4 px-4 py-3 flex items-center gap-3">
         <Link to={`/learn/module/${a.module.id}`} className="w-8 h-8 rounded-full bg-fill flex items-center justify-center text-muted" aria-label="Close"><IconClose /></Link>
         <ProgressBar value={progress} className="flex-1" />
       </div>

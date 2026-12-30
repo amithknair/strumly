@@ -44,7 +44,7 @@ export function Practice() {
     const d = running.list[running.idx];
     return (
       <div>
-        <div className="sticky top-0 z-20 bg-bg/90 backdrop-blur-xl -mx-4 px-4 py-3 flex items-center gap-3">
+        <div className="sticky-top z-20 bg-bg/90 backdrop-blur-xl -mx-4 px-4 py-3 flex items-center gap-3">
           <button onClick={stop} className="w-8 h-8 rounded-full bg-fill flex items-center justify-center text-muted" aria-label="Stop"><IconClose /></button>
           <ProgressBar value={running.idx / running.list.length} className="flex-1" />
           <span className="text-footnote text-muted tabular-nums">{running.idx + 1}/{running.list.length}</span>

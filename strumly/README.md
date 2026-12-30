@@ -52,6 +52,16 @@ Every exercise except plain multiple-choice quizzes can listen to your guitar. T
 | Play along (tab) | Follow mode walks through the tab note by note and reports accuracy |
 | Ear training | Play the interval or a chord of the same quality back |
 
+## iOS app (Capacitor)
+
+The `ios/` folder is a native wrapper around the same build, generated with Capacitor (Swift Package Manager, no CocoaPods needed). Requirements: Xcode with an iOS simulator runtime, and for a real iPhone an Apple ID signed in to Xcode.
+
+```bash
+npm run ios:open      # builds the web app, copies it into ios/, opens Xcode
+```
+
+In Xcode pick a simulator or your plugged-in iPhone and press Run. For a device, select your team under Signing & Capabilities the first time; a free Apple ID installs for seven days, the Apple Developer Program is needed for TestFlight and the App Store. The microphone purpose string lives in `ios/App/App/Info.plist`; the icon and splash are generated from `resources/icon.svg` and `resources/splash.svg`. After changing web code run `npm run ios:sync` and build again in Xcode.
+
 ## Design
 
 Minimal, Apple Human Interface Guidelines style: system font stack, iOS semantic colours (light and dark), inset grouped lists, a five-tab bottom bar (Today, Learn, Practice, Tools, Profile) and a single phone-width column that stays centred on desktop. Focused screens (lessons, assessments, practice sessions, games) hide the tab bar.

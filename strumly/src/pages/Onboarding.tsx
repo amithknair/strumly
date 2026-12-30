@@ -52,7 +52,7 @@ export function Onboarding() {
 
   if (step === 0)
     return (
-      <div className="min-h-full flex flex-col items-center justify-center text-center px-6 max-w-sm mx-auto">
+      <div className="min-h-full flex flex-col items-center justify-center text-center px-6 max-w-sm mx-auto pt-safe pb-safe">
         <div className="text-tint"><PickMark size={72} /></div>
         <h1 className="h1 mt-6">Your guitar journey starts here</h1>
         <p className="text-subhead text-muted mt-2">Learn step by step, practise with interactive exercises and play real songs.</p>
@@ -110,7 +110,7 @@ export function Onboarding() {
     : content[step];
 
   return (
-    <div className="min-h-full flex flex-col max-w-[640px] mx-auto px-4">
+    <div className="min-h-full flex flex-col max-w-[640px] mx-auto px-4 pt-safe pb-safe">
       <div className="pt-4 flex items-center gap-3">
         <button onClick={() => setStep((x) => x - 1)} className="text-tint flex items-center -ml-1" aria-label="Back"><IconBack /></button>
         <ProgressBar value={step / totalSteps} className="flex-1" />
