@@ -3,6 +3,7 @@ import { ChordDiagram } from './ChordDiagram';
 import { Fretboard } from './Fretboard';
 import { TabBlock } from './TabBlock';
 import { StrumPattern } from './StrumPattern';
+import { Staff } from './Staff';
 
 export function ContentBlocks({ blocks }: { blocks: ContentBlock[] }) {
   return <div className="space-y-5">{blocks.map((b, i) => <Block key={i} b={b} />)}</div>;
@@ -30,6 +31,8 @@ function Block({ b }: { b: ContentBlock }) {
       return <TabBlock tab={b.tab!} label={b.tabLabel ?? b.title} />;
     case 'fretboard':
       return (<div className="card p-3">{b.title && <div className="h3 mb-2 px-1">{b.title}</div>}<Fretboard from={b.frets?.[0] ?? 0} to={b.frets?.[1] ?? 12} highlights={b.highlight} compact={(b.frets?.[1] ?? 12) - (b.frets?.[0] ?? 0) > 7} /><div className="text-footnote text-muted mt-1 px-1">Tap a fret to hear the note</div></div>);
+    case 'staff':
+      return (<div className="card p-4">{b.title && <div className="h3 mb-3 pr-16">{b.title}</div>}<Staff notes={b.staff ?? []} keySig={b.keySig} timeSig={b.timeSig} showNames={b.showNames} bpm={b.bpm} />{b.text && <p className="text-footnote text-muted mt-3">{b.text}</p>}<div className="text-footnote text-muted mt-1">Tap a note to hear it</div></div>);
     case 'strum':
       return (<div className="card p-4">{b.title && <div className="h3 mb-3 text-center">{b.title}</div>}<StrumPattern pattern={b.pattern!} /></div>);
   }

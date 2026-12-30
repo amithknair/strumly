@@ -7,6 +7,7 @@ import { StrumTap, RhythmTap } from './TapExercises';
 import { ChordChange } from './ChordChange';
 import { TabPlay } from './TabPlay';
 import { EarInterval, EarChord } from './EarTraining';
+import { StaffRead } from './StaffRead';
 
 export const KIND_LABEL: Record<Exercise['kind'], { label: string; icon: string }> = {
   'chord-quiz': { label: 'Chord recognition', icon: '👀' },
@@ -18,6 +19,7 @@ export const KIND_LABEL: Record<Exercise['kind'], { label: string; icon: string 
   'tab-play': { label: 'Play along', icon: '🎸' },
   'ear-interval': { label: 'Ear training', icon: '👂' },
   'ear-chord': { label: 'Ear training', icon: '👂' },
+  'staff-note': { label: 'Sight reading', icon: '🎼' },
   quiz: { label: 'Knowledge check', icon: '💡' },
 };
 
@@ -48,5 +50,6 @@ function Body({ exercise, onComplete }: { exercise: Exercise; onComplete: (s: nu
     case 'tab-play': return <TabPlay exercise={exercise} onComplete={onComplete} />;
     case 'ear-interval': return <EarInterval exercise={exercise} onComplete={onComplete} />;
     case 'ear-chord': return <EarChord exercise={exercise} onComplete={onComplete} />;
+    case 'staff-note': return <StaffRead exercise={exercise} onComplete={onComplete} />;
   }
 }

@@ -17,7 +17,7 @@ export interface Profile {
 }
 
 // ---------- Curriculum ----------
-export type BlockType = 'text' | 'tip' | 'chord' | 'chords' | 'tab' | 'fretboard' | 'list' | 'callout' | 'strum';
+export type BlockType = 'text' | 'tip' | 'chord' | 'chords' | 'tab' | 'fretboard' | 'list' | 'callout' | 'strum' | 'staff';
 
 export interface ContentBlock {
   type: BlockType;
@@ -31,6 +31,11 @@ export interface ContentBlock {
   pattern?: string;        // strum pattern e.g. "D D U - U D U"
   highlight?: { string: number; fret: number; label?: string }[]; // fretboard highlights
   frets?: [number, number]; // fretboard range
+  staff?: string[];        // staff notation tokens, e.g. 'F#4:q@1-1' (pitch:duration@string-fret), 'r:h' rest, '|' bar
+  keySig?: number;         // sharps (+) or flats (-) in the key signature
+  timeSig?: string;        // e.g. '4/4'
+  showNames?: boolean;     // print note names under the staff
+  bpm?: number;
 }
 
 export type ExerciseKind =
@@ -43,6 +48,7 @@ export type ExerciseKind =
   | 'tab-play'        // play a tab with a timed self-check
   | 'ear-interval'    // identify intervals by ear
   | 'ear-chord'       // identify major vs minor by ear
+  | 'staff-note'      // read a note on the staff (name it, or find it on the fretboard)
   | 'quiz';           // multiple-choice knowledge check
 
 export interface QuizQuestion {
@@ -70,6 +76,8 @@ export interface Exercise {
   questions?: QuizQuestion[];
   intervals?: string[];        // e.g. ['P5','M3','m3','P8']
   targetChanges?: number;      // chord-change goal
+  staffMode?: 'name' | 'fret'; // staff-note: name the note, or tap it on the fretboard
+  keySig?: number;             // staff-note: key signature
 }
 
 export interface Lesson {

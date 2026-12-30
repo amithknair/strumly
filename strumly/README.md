@@ -14,7 +14,7 @@ Then open http://localhost:5173. `npm run build` produces a static bundle in `di
 ## What's inside
 
 - **Onboarding** – experience, guitar type, goals, daily commitment, and a placement check for non-beginners (foundations are never skipped without assessment).
-- **Learn** – 5 levels → 24 modules → 96 lessons, each with illustrated content (chord diagrams, fretboards, tab, strum patterns) and interactive exercises, plus a module assessment (60% knowledge, 40% practical, 80% to pass). Modules and lessons unlock sequentially.
+- **Learn** – 5 levels → 25 modules → 100 lessons, each with illustrated content (chord diagrams, fretboards, tab, staff notation, strum patterns) and interactive exercises, plus a module assessment (60% knowledge, 40% practical, 80% to pass). Modules and lessons unlock sequentially.
 - **Exercise types** – knowledge quiz, chord recognition, chord builder, fretboard note finder, strum-pattern tapper, beat tapper, one-minute chord changes, tab play-along with metronome and self-rating, interval and chord-quality ear training.
 - **Practice** – an auto-built daily routine sized to the learner's minutes goal and level, a drill library by category, and a custom routine builder.
 - **Games** (inside Practice) – five mini-games (Chord Flash, Fret Finder, Rhythm Hero, Ear Master, Chord Builder) with personal bests and a deterministic daily challenge with bonus XP.

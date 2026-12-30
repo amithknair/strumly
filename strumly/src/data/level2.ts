@@ -1,10 +1,11 @@
 import type { Level } from '../lib/types';
+import { notationModule } from './notation';
 
 export const level2: Level = {
   id: 'l2',
   number: 2,
   title: 'Elementary',
-  subtitle: 'Open chords, rhythm, fingerpicking and the fretboard',
+  subtitle: 'Open chords, rhythm, fingerpicking, the fretboard and reading music',
   color: '#FFC857',
   modules: [
     {
@@ -226,6 +227,7 @@ export const level2: Level = {
           { id: 'm9ap1', kind: 'fret-find', title: 'Bass string notes', instructions: 'Find the notes on strings 6 and 5.', xp: 0, notes: ['F', 'G', 'A', 'B', 'C', 'D', 'E'], strings: [5, 6], maxFret: 12 },
         ] },
     },
+    notationModule,
     {
       id: 'm10', title: 'Power Chords', description: 'Two-note chords that drive rock, punk and metal.', icon: '⚡',
       lessons: [

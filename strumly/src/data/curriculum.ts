@@ -91,6 +91,7 @@ export const PLACEMENT_QUESTIONS = [
   { q: 'What is the most common strumming pattern "D - D U - U D U" called?', options: ['The waltz', 'The universal strum', 'The shuffle', 'Travis picking'], answer: 1, level: 1 },
   { q: 'Which finger moves when changing Am → C?', options: ['Finger 1', 'Finger 2', 'Finger 3', 'All of them'], answer: 2, level: 2 },
   { q: 'What note is at fret 5 on the A string?', options: ['C', 'D', 'E', 'G'], answer: 1, level: 2 },
+  { q: 'On the treble staff, the note on the bottom line is…', options: ['C', 'E', 'G', 'F'], answer: 1, level: 2 },
   { q: 'A power chord contains…', options: ['Root + 3rd', 'Root + 5th', 'Root + 7th', 'Root + 3rd + 5th'], answer: 1, level: 2 },
   { q: 'Which barre chord shape gives you F major at the 1st fret?', options: ['A shape', 'E shape', 'C shape', 'D shape'], answer: 1, level: 3 },
   { q: 'The notes of A minor pentatonic are…', options: ['A B C D E', 'A C D E G', 'A C E G B', 'A B D E G'], answer: 1, level: 3 },
