@@ -64,9 +64,7 @@ function SongDetail({ song, mode }: { song: Song; mode: Mode }) {
   const [size, setSize] = useState(13);
   const [scroll, setScroll] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [view, setView] = useState<'score' | 'lyrics'>('score');
-  const [level, setLevel] = useState<StrumLevel>('intermediate');
-  const [bpc, setBpc] = useState(1);
+  const [level, setLevel] = useState<StrumLevel>('beginner');
   const [listsOpen, setListsOpen] = useState(false);
   const pinned = useStore((s) => s.pinnedSongs.includes(song.id));
   const togglePin = useStore((s) => s.togglePin);
@@ -115,16 +113,11 @@ function SongDetail({ song, mode }: { song: Song; mode: Mode }) {
 
       {mode === 'sheet' && (
         <>
-          <div className="mt-4 flex gap-2">
-            <div className="flex-1"><Segmented value={view} onChange={setView} options={[{ value: 'score', label: 'Score' }, { value: 'lyrics', label: 'Lyrics' }]} /></div>
+          <div className="card mt-4 p-3">
+            <div className="flex items-center justify-between gap-3 mb-2"><span className="label">Level</span>{level !== 'beginner' && <span className="text-caption text-muted tabular-nums">{levelPattern(level, song.strum, song.timeSig).replace(/>/g, '')}</span>}</div>
+            <Segmented value={level} onChange={setLevel} options={(['beginner', 'intermediate', 'expert'] as StrumLevel[]).map((l) => ({ value: l, label: LEVEL_LABEL[l] }))} />
+            <p className="text-footnote text-muted mt-2">{LEVEL_HINT[level]}</p>
           </div>
-          {view === 'score' && (
-            <div className="card mt-3 p-3">
-              <div className="flex items-center justify-between gap-3 mb-2"><span className="label">Strumming</span><span className="text-caption text-muted tabular-nums">{levelPattern(level, song.strum, song.timeSig).replace(/>/g, '')}</span></div>
-              <Segmented value={level} onChange={setLevel} options={(['beginner', 'intermediate', 'expert'] as StrumLevel[]).map((l) => ({ value: l, label: LEVEL_LABEL[l] }))} />
-              <p className="text-footnote text-muted mt-2">{LEVEL_HINT[level]}</p>
-            </div>
-          )}
           <div className="card mt-3 p-2 flex items-center justify-between gap-2 text-subhead">
             <div className="flex items-center gap-1">
               <button onClick={() => setTranspose((t) => t - 1)} className="w-9 h-9 rounded-[10px] bg-fill font-semibold" aria-label="Transpose down">−</button>
@@ -138,13 +131,9 @@ function SongDetail({ song, mode }: { song: Song; mode: Mode }) {
             <button onClick={() => setScroll((v) => !v)} className={`btn-sm whitespace-nowrap ${scroll ? 'bg-tint text-white' : 'bg-fill text-ink'}`}>{scroll ? 'Scrolling' : 'Auto-scroll'}</button>
           </div>
           <div className="card mt-3 p-4 text-ink">
-            {view === 'score' ? (
+            {level !== 'beginner' ? (
               <>
-                <div className="flex items-center justify-between mb-3">
-                  <div className="text-footnote text-muted">{song.timeSig} · {song.bpm} BPM · one chord per {bpc === 1 ? 'bar' : `${bpc} bars`}</div>
-                  <button onClick={() => setBpc((b) => (b === 1 ? 2 : 1))} className="btn-sm bg-fill text-ink">{bpc === 1 ? '1 bar' : '2 bars'} per chord</button>
-                </div>
-                <ScoreSheet lines={lines} strum={song.strum} timeSig={song.timeSig} level={level} transpose={transpose} barsPerChord={bpc} lyricSize={Math.max(9, size - 2)} />
+                <ScoreSheet lines={lines} strum={song.strum} timeSig={song.timeSig} level={level} transpose={transpose} lyricSize={Math.max(10, size - 1)} />
               </>
             ) : <ChordSheet lines={lines} transpose={transpose} size={size} onChord={hear} />}
           </div>
