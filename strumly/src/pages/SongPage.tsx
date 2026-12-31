@@ -9,12 +9,13 @@ import { parseStrum } from '../lib/music';
 import { createChordCapture, matchChord } from '../lib/listen';
 import type { Exercise } from '../lib/types';
 import { ChordSheet } from '../components/ChordSheet';
+import { ScoreSheet, LEVEL_LABEL, LEVEL_HINT, levelPattern, type StrumLevel } from '../components/ScoreSheet';
 import { ChordDiagram } from '../components/ChordDiagram';
 import { StrumPattern } from '../components/StrumPattern';
 import { ExerciseRunner } from '../components/exercises/ExerciseRunner';
 import { Heard, MicChip, MicHint, MicProvider, useMicFrames } from '../components/exercises/Mic';
 import { Group, Modal, PageHeader, ProgressBar, Ring, Row, Segmented } from '../components/ui';
-import { IconBack, IconClose, IconPlay, IconStop, IconCheck } from '../components/Icons';
+import { IconBack, IconClose, IconPlay, IconStop, IconCheck, IconPin, IconList } from '../components/Icons';
 import { ArtTile, Glyph } from '../components/Art';
 
 type Mode = 'sheet' | 'practice' | 'play';
@@ -60,9 +61,17 @@ function SongDetail({ song, mode }: { song: Song; mode: Mode }) {
   const removeSong = useStore((s) => s.removeSong);
   const soundOn = useStore((s) => s.soundOn);
   const [transpose, setTranspose] = useState(0);
-  const [size, setSize] = useState(15);
+  const [size, setSize] = useState(13);
   const [scroll, setScroll] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [view, setView] = useState<'score' | 'lyrics'>('score');
+  const [level, setLevel] = useState<StrumLevel>('intermediate');
+  const [bpc, setBpc] = useState(1);
+  const [listsOpen, setListsOpen] = useState(false);
+  const pinned = useStore((s) => s.pinnedSongs.includes(song.id));
+  const togglePin = useStore((s) => s.togglePin);
+  const songLists = useStore((s) => s.songLists);
+  const inLists = Object.keys(songLists).filter((k) => songLists[k].includes(song.id));
   const mastery = songMastery(progress);
 
   // gentle auto-scroll for hands-free reading
@@ -77,8 +86,16 @@ function SongDetail({ song, mode }: { song: Song; mode: Mode }) {
   return (
     <div>
       <PageHeader back={{ to: '/songs', label: 'Songs' }} title={song.title} subtitle={`${song.artist}${song.year ? ` · ${song.year}` : ''}`} right={<Ring value={mastery} size={48} stroke={4} color={mastery >= 1 ? 'rgb(var(--green))' : 'rgb(var(--tint))'}><span className="text-caption font-semibold tabular-nums">{Math.round(mastery * 100)}%</span></Ring>} />
-      <MetaChips song={song} transpose={transpose} />
+      <div className="flex items-start justify-between gap-3">
+        <MetaChips song={song} transpose={transpose} />
+        <div className="flex gap-1.5 shrink-0">
+          <button onClick={() => togglePin(song.id)} aria-pressed={pinned} className={`w-9 h-9 rounded-full flex items-center justify-center transition ${pinned ? 'bg-tint text-white' : 'bg-fill text-muted'}`} aria-label={pinned ? 'Unpin song' : 'Pin song'}><IconPin /></button>
+          <button onClick={() => setListsOpen(true)} className={`w-9 h-9 rounded-full flex items-center justify-center transition ${inLists.length ? 'bg-ink text-bg' : 'bg-fill text-muted'}`} aria-label="Add to a list"><IconList /></button>
+        </div>
+      </div>
+      {inLists.length > 0 && <div className="flex flex-wrap gap-1.5 mt-2">{inLists.map((l) => <span key={l} className="chip bg-ink text-bg">{l}</span>)}</div>}
       {song.origin && <p className="text-subhead text-muted mt-3">{song.origin}</p>}
+      <ListsSheet open={listsOpen} onClose={() => setListsOpen(false)} songId={song.id} />
 
       {/* chords used */}
       <div className="mt-4 -mx-4 px-4 flex gap-3 overflow-x-auto pb-1 [scrollbar-width:none]">
@@ -98,19 +115,39 @@ function SongDetail({ song, mode }: { song: Song; mode: Mode }) {
 
       {mode === 'sheet' && (
         <>
-          <div className="card mt-4 p-2 flex items-center justify-between gap-2 text-subhead">
+          <div className="mt-4 flex gap-2">
+            <div className="flex-1"><Segmented value={view} onChange={setView} options={[{ value: 'score', label: 'Score' }, { value: 'lyrics', label: 'Lyrics' }]} /></div>
+          </div>
+          {view === 'score' && (
+            <div className="card mt-3 p-3">
+              <div className="flex items-center justify-between gap-3 mb-2"><span className="label">Strumming</span><span className="text-caption text-muted tabular-nums">{levelPattern(level, song.strum, song.timeSig).replace(/>/g, '')}</span></div>
+              <Segmented value={level} onChange={setLevel} options={(['beginner', 'intermediate', 'expert'] as StrumLevel[]).map((l) => ({ value: l, label: LEVEL_LABEL[l] }))} />
+              <p className="text-footnote text-muted mt-2">{LEVEL_HINT[level]}</p>
+            </div>
+          )}
+          <div className="card mt-3 p-2 flex items-center justify-between gap-2 text-subhead">
             <div className="flex items-center gap-1">
               <button onClick={() => setTranspose((t) => t - 1)} className="w-9 h-9 rounded-[10px] bg-fill font-semibold" aria-label="Transpose down">−</button>
               <span className="w-[4.5rem] text-center text-footnote text-muted tabular-nums">{transpose === 0 ? 'Original' : `${transpose > 0 ? '+' : ''}${transpose} · ${transposeChord(song.key, transpose)}`}</span>
               <button onClick={() => setTranspose((t) => t + 1)} className="w-9 h-9 rounded-[10px] bg-fill font-semibold" aria-label="Transpose up">+</button>
             </div>
             <div className="flex items-center gap-1">
-              <button onClick={() => setSize((v) => Math.max(12, v - 1))} className="w-9 h-9 rounded-[10px] bg-fill text-footnote font-semibold" aria-label="Smaller text">A</button>
-              <button onClick={() => setSize((v) => Math.min(22, v + 1))} className="w-9 h-9 rounded-[10px] bg-fill text-body font-semibold" aria-label="Larger text">A</button>
+              <button onClick={() => setSize((v) => Math.max(10, v - 1))} className="w-9 h-9 rounded-[10px] bg-fill text-footnote font-semibold" aria-label="Smaller text">A</button>
+              <button onClick={() => setSize((v) => Math.min(20, v + 1))} className="w-9 h-9 rounded-[10px] bg-fill text-body font-semibold" aria-label="Larger text">A</button>
             </div>
             <button onClick={() => setScroll((v) => !v)} className={`btn-sm whitespace-nowrap ${scroll ? 'bg-tint text-white' : 'bg-fill text-ink'}`}>{scroll ? 'Scrolling' : 'Auto-scroll'}</button>
           </div>
-          <div className="card mt-3 p-4"><ChordSheet lines={lines} transpose={transpose} size={size} onChord={hear} /></div>
+          <div className="card mt-3 p-4 text-ink">
+            {view === 'score' ? (
+              <>
+                <div className="flex items-center justify-between mb-3">
+                  <div className="text-footnote text-muted">{song.timeSig} · {song.bpm} BPM · one chord per {bpc === 1 ? 'bar' : `${bpc} bars`}</div>
+                  <button onClick={() => setBpc((b) => (b === 1 ? 2 : 1))} className="btn-sm bg-fill text-ink">{bpc === 1 ? '1 bar' : '2 bars'} per chord</button>
+                </div>
+                <ScoreSheet lines={lines} strum={song.strum} timeSig={song.timeSig} level={level} transpose={transpose} barsPerChord={bpc} lyricSize={Math.max(9, size - 2)} />
+              </>
+            ) : <ChordSheet lines={lines} transpose={transpose} size={size} onChord={hear} />}
+          </div>
           {song.tips.length > 0 && (
             <Group title="How to play it">
               {song.tips.map((t, i) => <div key={i} className="row text-subhead"><span className="w-6 h-6 rounded-full bg-fill text-caption font-semibold flex items-center justify-center shrink-0 text-muted">{i + 1}</span><span>{t}</span></div>)}
@@ -369,5 +406,42 @@ function PlayAlongInner({ song }: { song: Song }) {
       )}
       <div className="mt-6 text-center"><Link to="/songs" className="inline-flex items-center gap-0.5 text-tint text-subhead"><IconBack size={14} /> All songs</Link></div>
     </div>
+  );
+}
+
+/* ---------------- Lists (labels) ---------------- */
+
+function ListsSheet({ open, onClose, songId }: { open: boolean; onClose: () => void; songId: string }) {
+  const lists = useStore((s) => s.songLists);
+  const setSongInList = useStore((s) => s.setSongInList);
+  const deleteList = useStore((s) => s.deleteList);
+  const [draft, setDraft] = useState('');
+  const names = Object.keys(lists).sort();
+  const add = () => { const n = draft.trim(); if (!n) return; setSongInList(n, songId, true); setDraft(''); };
+  return (
+    <Modal open={open} onClose={onClose} title="Lists">
+      <p className="text-footnote text-muted mb-3">Group songs under your own labels, such as Party surprise or Personal. A song can sit in several lists.</p>
+      {names.length > 0 && (
+        <div className="card overflow-hidden mb-3">
+          {names.map((n) => {
+            const on = lists[n].includes(songId);
+            return (
+              <div key={n} className="row">
+                <button onClick={() => setSongInList(n, songId, !on)} className="flex-1 min-w-0 text-left flex items-center gap-3">
+                  <span className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${on ? 'bg-tint text-white' : 'bg-fill text-transparent'}`}><IconCheck size={13} /></span>
+                  <span className="truncate">{n}</span>
+                  <span className="text-footnote text-muted ml-auto tabular-nums">{lists[n].length}</span>
+                </button>
+                {lists[n].length === 0 && <button onClick={() => deleteList(n)} className="text-footnote text-sys-red ml-2">Delete</button>}
+              </div>
+            );
+          })}
+        </div>
+      )}
+      <div className="flex gap-2">
+        <input value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') add(); }} placeholder="New list, e.g. Party surprise" className="input flex-1" maxLength={30} />
+        <button onClick={add} disabled={!draft.trim()} className="btn-primary !h-[46px] px-4">Add</button>
+      </div>
+    </Modal>
   );
 }

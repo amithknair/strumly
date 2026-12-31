@@ -33,6 +33,8 @@ export interface StrumlyState {
   songs: Record<string, Song>;        // songs the learner added
   songProgress: Record<string, SongProgress>;
   recentSongs: string[];              // most recent first
+  pinnedSongs: string[];              // songs being worked on right now
+  songLists: Record<string, string[]>; // label -> song ids, e.g. 'Party surprise'
 
   // actions
   setProfile: (p: Profile) => void;
@@ -51,6 +53,10 @@ export interface StrumlyState {
   addSong: (song: Song) => void;
   removeSong: (id: string) => void;
   openSong: (id: string) => void;
+  togglePin: (id: string) => void;
+  setSongInList: (label: string, id: string, on: boolean) => void;
+  renameList: (from: string, to: string) => void;
+  deleteList: (label: string) => void;
   recordSong: (id: string, kind: 'play' | 'drill', score: number, minutes: number, xp: number, label: string) => void;
   resetProgress: () => void;
   resetAll: () => void;
@@ -74,6 +80,8 @@ const initialProgress = {
   newBadges: [],
   songProgress: {},
   recentSongs: [],
+  pinnedSongs: [],
+  songLists: {},
 };
 
 export const useStore = create<StrumlyState>()(
@@ -235,8 +243,18 @@ export const useStore = create<StrumlyState>()(
         setCustomRoutine: (ids) => set({ customRoutine: ids }),
         popBadges: () => set({ newBadges: [] }),
         addSong: (song) => set((s) => ({ songs: { ...s.songs, [song.id]: { ...song, custom: true, addedAt: new Date().toISOString() } } })),
-        removeSong: (id) => set((s) => { const songs = { ...s.songs }; delete songs[id]; return { songs, recentSongs: s.recentSongs.filter((x) => x !== id) }; }),
+        removeSong: (id) => set((s) => { const songs = { ...s.songs }; delete songs[id]; const songLists = Object.fromEntries(Object.entries(s.songLists).map(([k, v]) => [k, v.filter((x) => x !== id)])); return { songs, songLists, recentSongs: s.recentSongs.filter((x) => x !== id), pinnedSongs: s.pinnedSongs.filter((x) => x !== id) }; }),
         openSong: (id) => set((s) => ({ recentSongs: [id, ...s.recentSongs.filter((x) => x !== id)].slice(0, 8) })),
+        togglePin: (id) => set((s) => ({ pinnedSongs: s.pinnedSongs.includes(id) ? s.pinnedSongs.filter((x) => x !== id) : [id, ...s.pinnedSongs] })),
+        setSongInList: (label, id, on) => set((s) => {
+          const name = label.trim();
+          if (!name) return {};
+          const cur = s.songLists[name] ?? [];
+          const next = on ? (cur.includes(id) ? cur : [...cur, id]) : cur.filter((x) => x !== id);
+          return { songLists: { ...s.songLists, [name]: next } };
+        }),
+        renameList: (from, to) => set((s) => { const name = to.trim(); if (!name || name === from) return {}; const lists = { ...s.songLists }; const ids = lists[from] ?? []; delete lists[from]; lists[name] = [...new Set([...(lists[name] ?? []), ...ids])]; return { songLists: lists }; }),
+        deleteList: (label) => set((s) => { const lists = { ...s.songLists }; delete lists[label]; return { songLists: lists }; }),
         recordSong: (id, kind, score, minutes, xp, label) => {
           const s = get();
           const prev = s.songProgress[id] ?? { plays: 0, drillBest: 0, playBest: 0, minutes: 0, lastPlayed: '' };

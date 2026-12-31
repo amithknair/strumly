@@ -19,6 +19,7 @@ export interface Song {
   sheet: string;
   custom?: boolean;
   addedAt?: string;
+  source?: 'library' | 'internet' | 'manual'; // where the metadata came from
 }
 
 export const SONGS: Song[] = [

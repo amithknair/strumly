@@ -54,7 +54,7 @@ Every exercise except plain multiple-choice quizzes can listen to your guitar. T
 
 ## Songs
 
-The Songs tab ships a library of traditional and public-domain songs with full lyrics and chords, so they can be printed in the app legally. Any other song can be added by pasting its chord sheet (chords over lyrics, or inline `[G]brackets`); Strumly parses it into a sheet with diagrams, transposing, drills built from the song's own chord changes, and a metronome-driven play-along that grades each strum with the microphone.
+The Songs tab ships a library of traditional and public-domain songs with full lyrics and chords, so they can be printed in the app legally. Searching a title that is not on the device offers an internet lookup (MusicBrainz, metadata only) that prefills the add sheet. Any other song can be added by pasting its chord sheet (chords over lyrics, or inline `[G]brackets`); Strumly parses it into a sheet with diagrams, transposing, drills built from the song's own chord changes, and a metronome-driven play-along that grades each strum with the microphone. The sheet view is a ruled score (four bars per line, chord names, rhythm slashes and strum arrows at beginner, intermediate or expert level) with a plain lyrics view as the alternative. Songs can be pinned and grouped into named lists.
 
 ## Install on your phone (iOS and Android)
 
