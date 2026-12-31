@@ -20,8 +20,8 @@ export function levelPattern(level: StrumLevel, songStrum: string, timeSig: stri
 }
 export const LEVEL_HINT: Record<StrumLevel, string> = {
   beginner: 'Chords and words only. Strum down once on every beat and change chord where the name appears.',
-  intermediate: "Tab shows every strum of the song's pattern: the fret on each string, with the stroke direction above and the count below.",
-  expert: 'The pattern with accents (>) on beats two and four and a muted strum (×) on beat three. Keep the hand moving down and up throughout.',
+  intermediate: 'Tab: the chord’s frets are written once where it changes. The notes under the staff give the rhythm of each strum, the arrows its direction.',
+  expert: 'Same tab with accents (>) on beats two and four and a muted strum (×) on beat three. Keep the hand moving down and up throughout.',
 };
 
 export interface Bar { chord: string | null; lyric: string; section: string | null; first: boolean }
@@ -52,33 +52,75 @@ export function buildBars(lines: SheetLine[], barsPerChord = 1): Bar[] {
 
 // ---------- geometry (SVG units) ----------
 const STRING_LABELS = ['e', 'B', 'G', 'D', 'A', 'E']; // top line = thinnest string
-const SLOT = 28;          // width of one strum slot
+const SLOT = 28;          // width of one eighth-note slot
 const LABEL_W = 18;       // string-name column
 const GAP = 10;           // distance between string lines
-const Y_ARROW = 16;       // stroke arrows baseline
-const Y_TOP = 26;         // first string line
-const Y_COUNT = Y_TOP + GAP * 5 + 15;
+const Y_ARROW = 24;       // stroke arrows baseline
+const Y_TOP = 33;         // first string line
+const Y_BOTTOM = Y_TOP + GAP * 5;
+const Y_NOTE = Y_BOTTOM + 13;   // rhythm notehead centre
+const STEM = 16;                // stem length (downwards)
+const Y_BEAM = Y_NOTE + STEM;
+const Y_COUNT = Y_BEAM + 11;
 const H = Y_COUNT + 4;
 
 function counts(timeSig: string, n: number): string[] {
   if (timeSig === '6/8') return ['1', '2', '3', '4', '5', '6'].slice(0, n);
-  const beats = timeSig === '3/4' ? 3 : 4;
   const out: string[] = [];
-  for (let b = 1; b <= beats; b++) { out.push(String(b)); out.push('&'); }
+  for (let b = 1; b <= 4; b++) { out.push(String(b)); out.push('&'); }
   return out.slice(0, n);
 }
 
+interface RhythmEvent { k: number; dur: number; kind: Stroke['kind']; accent: boolean }
+/** Each played stroke lasts until the next one (let ring); duration is counted in eighth-note slots. */
+function rhythm(strokes: Stroke[]): { events: RhythmEvent[]; leadRest: number } {
+  const played = strokes.map((s, k) => ({ s, k })).filter((e) => e.s.kind !== '-');
+  const events = played.map((e, i) => ({ k: e.k, dur: (i + 1 < played.length ? played[i + 1].k : strokes.length) - e.k, kind: e.s.kind, accent: e.s.accent }));
+  return { events, leadRest: played.length ? played[0].k : strokes.length };
+}
+
+function Note({ x, ev }: { x: number; ev: RhythmEvent }) {
+  const hollow = ev.dur >= 4;
+  const dotted = ev.dur === 3 || ev.dur === 6;
+  const stem = ev.dur < 8;
+  return (
+    <g>
+      {ev.kind === 'X'
+        ? <text x={x} y={Y_NOTE + 3.5} textAnchor="middle" fontSize={10} fontWeight={800} fill="currentColor">×</text>
+        : <ellipse cx={x} cy={Y_NOTE} rx={3.6} ry={2.6} transform={`rotate(-20 ${x} ${Y_NOTE})`} fill={hollow ? 'none' : 'currentColor'} stroke="currentColor" strokeWidth={1.3} />}
+      {dotted && <circle cx={x + 6.5} cy={Y_NOTE - 2} r={1.1} fill="currentColor" />}
+      {stem && <line x1={x - 3.4} x2={x - 3.4} y1={Y_NOTE + 1} y2={Y_BEAM} stroke="currentColor" strokeWidth={1.2} />}
+    </g>
+  );
+}
+
 /**
- * Tablature score: two bars per line on a six-string staff labelled e B G D A E.
- * Each strum shows the fret on every string, the stroke direction above and the beat count below.
+ * Tablature score. Each bar is a six-string staff labelled e B G D A E. The chord’s frets are
+ * written once at the start of the bar; the rhythm of the strums is written below the staff as
+ * notes (stems, beams, dots), with the stroke direction above and the beat count underneath.
  */
 export function ScoreSheet({ lines, strum, timeSig, level = 'intermediate', transpose = 0, barsPerChord = 1, activeBar = -1, lyricSize = 11 }: { lines: SheetLine[]; strum: string; timeSig: string; level?: StrumLevel; transpose?: number; barsPerChord?: number; activeBar?: number; lyricSize?: number }) {
   const bars = useMemo(() => buildBars(lines, barsPerChord), [lines, barsPerChord]);
   const strokes = useMemo(() => parseStrokes(levelPattern(level, strum, timeSig)), [level, strum, timeSig]);
-  const labels = counts(timeSig, strokes.length);
-  const PER_LINE = strokes.length > 6 ? 1 : 2; // keeps the digits legible on a phone
-  const barW = SLOT * strokes.length;
+  const { events, leadRest } = useMemo(() => rhythm(strokes), [strokes]);
+  const n = strokes.length;
+  const labels = counts(timeSig, n);
+  const group = timeSig === '6/8' ? 3 : 2; // eighths beamed per beat
+  const PER_LINE = n > 6 ? 1 : 2;
+  const barW = SLOT * n;
   const W = LABEL_W + barW * PER_LINE;
+  const slotX = (k: number) => SLOT * k + SLOT / 2;
+
+  // beams: runs of adjacent eighths inside one beat group; a lone eighth gets a flag
+  const beams: [number, number][] = [];
+  const flags: number[] = [];
+  for (let g = 0; g < n; g += group) {
+    const inGroup = events.filter((e) => e.dur === 1 && e.k >= g && e.k < g + group).map((e) => e.k);
+    let run: number[] = [];
+    const flush = () => { if (run.length >= 2) beams.push([run[0], run[run.length - 1]]); else if (run.length === 1) flags.push(run[0]); run = []; };
+    for (const k of inGroup) { if (run.length && k !== run[run.length - 1] + 1) flush(); run.push(k); }
+    flush();
+  }
 
   const systems: { label: string | null; bars: { bar: Bar; index: number }[] }[] = [];
   bars.forEach((bar, index) => {
@@ -89,6 +131,8 @@ export function ScoreSheet({ lines, strum, timeSig, level = 'intermediate', tran
 
   const hasMute = strokes.some((s) => s.kind === 'X');
   const hasAccent = strokes.some((s) => s.accent);
+  const hasQuarter = events.some((e) => e.dur >= 2);
+  const hasEighth = events.some((e) => e.dur === 1);
 
   return (
     <div className="space-y-4">
@@ -96,58 +140,53 @@ export function ScoreSheet({ lines, strum, timeSig, level = 'intermediate', tran
         <div key={si}>
           {sys.label && <div className="label mb-1">{sys.label}</div>}
           <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto block" role="img" aria-label={sys.bars.map((b) => b.bar.chord ?? '').join(', ')}>
-            {/* string names */}
-            {STRING_LABELS.map((n, i) => <text key={n} x={LABEL_W - 6} y={Y_TOP + i * GAP + 3} textAnchor="end" fontSize={9.5} fontWeight={700} fill="currentColor" opacity={0.7}>{n}</text>)}
-            {/* staff lines across the whole system */}
+            {STRING_LABELS.map((name, i) => <text key={name} x={LABEL_W - 6} y={Y_TOP + i * GAP + 3.5} textAnchor="end" fontSize={9.5} fontWeight={700} fill="currentColor" opacity={0.7}>{name}</text>)}
             {STRING_LABELS.map((_, i) => <line key={i} x1={LABEL_W} x2={W} y1={Y_TOP + i * GAP} y2={Y_TOP + i * GAP} stroke="currentColor" strokeOpacity={0.3} strokeWidth={0.8} />)}
-            {/* bars */}
             {sys.bars.map(({ bar, index }, bi) => {
               const x0 = LABEL_W + bi * barW;
               const chord = bar.chord ? transposeChord(bar.chord, transpose) : null;
               const sid = chord ? shapeIdFor(chord) : null;
               const frets = sid ? CHORDS[sid].frets : null; // low E → high e
               const active = index === activeBar;
-              const showChord = chord && (bi === 0 || sys.bars[bi - 1].bar.chord !== bar.chord);
+              const changed = bi === 0 || sys.bars[bi - 1].bar.chord !== bar.chord;
+              const fx = x0 + slotX(0);
               return (
                 <g key={index}>
                   {active && <rect x={x0} y={2} width={barW} height={H - 4} rx={4} fill="rgb(var(--tint))" fillOpacity={0.08} />}
-                  <line x1={x0} x2={x0} y1={Y_TOP} y2={Y_TOP + GAP * 5} stroke="currentColor" strokeWidth={bi === 0 ? 1.6 : 1} />
-                  {showChord && <text x={x0 + 4} y={8} fontSize={11} fontWeight={700} fill="rgb(var(--tint))">{chord}</text>}
-                  {strokes.map((s, k) => {
-                    const cx = x0 + SLOT * k + SLOT / 2;
-                    const played = s.kind !== '-';
-                    return (
-                      <g key={k}>
-                        {/* stroke direction and accent */}
-                        {played && <text x={cx} y={Y_ARROW} textAnchor="middle" fontSize={11} fontWeight={700} fill="currentColor" opacity={s.kind === 'X' ? 0.55 : 1}>{s.kind === 'U' ? '↑' : '↓'}</text>}
-                        {s.accent && <text x={cx + 7} y={Y_ARROW - 1} textAnchor="start" fontSize={8} fontWeight={800} fill="rgb(var(--tint))">&gt;</text>}
-                        {/* frets on each string, thin e at the top */}
-                        {played && frets && STRING_LABELS.map((_, row) => {
-                          const f = frets[5 - row];
-                          const y = Y_TOP + row * GAP;
-                          if (s.kind === 'X') return <text key={row} x={cx} y={y + 3} textAnchor="middle" fontSize={9.5} fontWeight={700} fill="currentColor" opacity={0.6} style={{ paintOrder: 'stroke' }} stroke="rgb(var(--surface))" strokeWidth={3.5}>×</text>;
-                          if (f < 0) return null;
-                          return <text key={row} x={cx} y={y + 3} textAnchor="middle" fontSize={9.5} fontWeight={700} fill="currentColor" style={{ paintOrder: 'stroke' }} stroke="rgb(var(--surface))" strokeWidth={3.5}>{f}</text>;
-                        })}
-                        {played && !frets && chord && <text x={cx} y={Y_TOP + GAP * 2.5 + 3} textAnchor="middle" fontSize={8} fontWeight={700} fill="currentColor" style={{ paintOrder: 'stroke' }} stroke="rgb(var(--surface))" strokeWidth={3}>{chord}</text>}
-                        {/* beat count */}
-                        <text x={cx} y={Y_COUNT} textAnchor="middle" fontSize={9} fontWeight={labels[k] === '&' ? 500 : 700} fill="currentColor" opacity={labels[k] === '&' ? 0.45 : 0.75}>{labels[k]}</text>
-                      </g>
-                    );
+                  <line x1={x0} x2={x0} y1={Y_TOP} y2={Y_BOTTOM} stroke="currentColor" strokeWidth={bi === 0 ? 1.6 : 1} />
+                  {changed && chord && <text x={x0 + 2} y={10} fontSize={11} fontWeight={700} fill="rgb(var(--tint))">{chord}</text>}
+                  {/* the chord voicing, written once where the chord changes */}
+                  {changed && frets && STRING_LABELS.map((_, row) => {
+                    const f = frets[5 - row];
+                    if (f < 0) return null;
+                    return <text key={row} x={fx} y={Y_TOP + row * GAP + 3.5} textAnchor="middle" fontSize={10} fontWeight={700} fill="currentColor" style={{ paintOrder: 'stroke' }} stroke="rgb(var(--surface))" strokeWidth={4}>{f}</text>;
                   })}
+                  {changed && !frets && chord && <text x={fx} y={Y_TOP + GAP * 2.5 + 3.5} textAnchor="middle" fontSize={9} fontWeight={700} fill="currentColor" style={{ paintOrder: 'stroke' }} stroke="rgb(var(--surface))" strokeWidth={4}>{chord}</text>}
+                  {/* stroke direction above */}
+                  {strokes.map((s, k) => s.kind === '-' ? null : (
+                    <g key={k}>
+                      <text x={x0 + slotX(k)} y={Y_ARROW} textAnchor="middle" fontSize={11} fontWeight={700} fill="currentColor" opacity={s.kind === 'X' ? 0.6 : 1}>{s.kind === 'U' ? '↑' : '↓'}</text>
+                      {s.accent && <text x={x0 + slotX(k) + 7} y={Y_ARROW - 1} fontSize={8.5} fontWeight={800} fill="rgb(var(--tint))">&gt;</text>}
+                    </g>
+                  ))}
+                  {/* rhythm below */}
+                  {leadRest > 0 && <text x={x0 + slotX(0)} y={Y_NOTE + 4} textAnchor="middle" fontSize={11} fill="currentColor" opacity={0.6}>{leadRest >= 2 ? '𝄽' : '𝄾'}</text>}
+                  {events.map((ev) => <Note key={ev.k} x={x0 + slotX(ev.k)} ev={ev} />)}
+                  {beams.map(([a, b]) => <line key={a} x1={x0 + slotX(a) - 3.4} x2={x0 + slotX(b) - 3.4} y1={Y_BEAM - 1} y2={Y_BEAM - 1} stroke="currentColor" strokeWidth={2.6} />)}
+                  {flags.map((k) => <path key={k} d={`M${x0 + slotX(k) - 3.4} ${Y_BEAM} q 5 -3 6 -9`} fill="none" stroke="currentColor" strokeWidth={1.6} />)}
+                  {labels.map((l, k) => <text key={k} x={x0 + slotX(k)} y={Y_COUNT} textAnchor="middle" fontSize={9} fontWeight={l === '&' ? 500 : 700} fill="currentColor" opacity={l === '&' ? 0.45 : 0.75}>{l}</text>)}
                 </g>
               );
             })}
-            <line x1={W - 0.8} x2={W - 0.8} y1={Y_TOP} y2={Y_TOP + GAP * 5} stroke="currentColor" strokeWidth={sys.bars.length === PER_LINE ? 1.6 : 0.8} strokeOpacity={sys.bars.length === PER_LINE ? 1 : 0.4} />
+            <line x1={W - 0.8} x2={W - 0.8} y1={Y_TOP} y2={Y_BOTTOM} stroke="currentColor" strokeWidth={sys.bars.length === PER_LINE ? 1.6 : 0.8} strokeOpacity={sys.bars.length === PER_LINE ? 1 : 0.4} />
           </svg>
-          {/* lyrics under each bar */}
           <div className="grid gap-x-2 pr-1" style={{ gridTemplateColumns: `repeat(${PER_LINE}, minmax(0, 1fr))`, paddingLeft: `${(LABEL_W / W) * 100}%` }}>
             {sys.bars.map(({ bar, index }) => <div key={index} className={`leading-tight break-words ${index === activeBar ? 'text-ink font-semibold' : 'text-muted'}`} style={{ fontSize: lyricSize }}>{bar.lyric}</div>)}
           </div>
         </div>
       ))}
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-caption text-muted pt-1">
-        <span><b className="text-ink">↓</b> down strum</span><span><b className="text-ink">↑</b> up strum</span>{hasMute && <span><b className="text-ink">×</b> muted strum</span>}{hasAccent && <span><b className="text-tint">&gt;</b> accent</span>}<span><b className="text-ink">0</b> open string</span>
+        <span><b className="text-ink">↓</b> down</span><span><b className="text-ink">↑</b> up</span>{hasMute && <span><b className="text-ink">×</b> muted strum</span>}{hasAccent && <span><b className="text-tint">&gt;</b> accent</span>}{hasQuarter && <span><b className="text-ink">♩</b> one beat</span>}{hasEighth && <span><b className="text-ink">♪</b> half a beat</span>}
       </div>
     </div>
   );
