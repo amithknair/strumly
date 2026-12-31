@@ -138,11 +138,19 @@ export interface Badge {
   rarity: 'common' | 'rare' | 'epic' | 'legendary';
 }
 
+export interface SongProgress {
+  plays: number;          // play-along runs completed
+  drillBest: number;      // best practice-drill score 0..1
+  playBest: number;       // best play-along accuracy 0..1 (1 when the mic is off)
+  minutes: number;
+  lastPlayed: string;     // ISO datetime
+}
+
 export interface PracticeSession {
   date: string;     // ISO date
   minutes: number;
   xp: number;
-  kind: 'lesson' | 'practice' | 'challenge' | 'assessment' | 'tool';
+  kind: 'lesson' | 'practice' | 'challenge' | 'assessment' | 'tool' | 'song';
   label: string;
 }
 

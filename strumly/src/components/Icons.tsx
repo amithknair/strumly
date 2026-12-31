@@ -17,3 +17,4 @@ export const IconClose = ({ size = 16, ...p }: P) => (<svg {...base(size)} strok
 export const IconFlame = ({ size = 16, ...p }: P) => (<svg {...base(size)} {...p}><path d="M12 3c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-1.5.5-2.5 1.5-3.5.2 1 .8 1.8 1.5 2 .2-2.8-.2-4.8 1-7z" /></svg>);
 export const IconSpeaker = ({ size = 22, ...p }: P) => (<svg {...base(size)} {...p}><path d="M4 9v6h4l5 4V5L8 9z" /><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" /></svg>);
 export const IconStar = ({ size = 16, ...p }: P) => (<svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" {...p}><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" /></svg>);
+export const IconSongs = ({ size = 26, ...p }: P) => (<svg {...base(size)} {...p}><path d="M9 18V6l10-2.5V16" /><circle cx="6.5" cy="18" r="2.5" /><circle cx="16.5" cy="16" r="2.5" /></svg>);

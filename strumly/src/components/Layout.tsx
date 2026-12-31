@@ -3,12 +3,12 @@ import { useEffect } from 'react';
 import { useStore } from '../lib/store';
 import { badgeById } from '../lib/gamification';
 import { blip } from '../lib/audio';
-import { IconLearn, IconPractice, IconProfile, IconToday, IconTools } from './Icons';
+import { IconLearn, IconProfile, IconSongs, IconToday, IconTools } from './Icons';
 
 const NAV = [
   { to: '/', label: 'Today', Icon: IconToday },
   { to: '/learn', label: 'Learn', Icon: IconLearn },
-  { to: '/practice', label: 'Practice', Icon: IconPractice },
+  { to: '/songs', label: 'Songs', Icon: IconSongs },
   { to: '/tools', label: 'Tools', Icon: IconTools },
   { to: '/profile', label: 'Profile', Icon: IconProfile },
 ];
@@ -34,7 +34,7 @@ export function Layout() {
   useTheme();
   const loc = useLocation();
   // focused screens hide the tab bar
-  const immersive = /^\/learn\/(lesson|assessment)\//.test(loc.pathname) || /^\/practice\/play\//.test(loc.pathname) || /^\/practice\/session/.test(loc.pathname);
+  const immersive = /^\/learn\/(lesson|assessment)\//.test(loc.pathname) || /^\/practice\/play\//.test(loc.pathname) || /^\/practice\/session/.test(loc.pathname) || /^\/songs\/[^/]+\/play/.test(loc.pathname);
   // a new screen starts at the top (the web view keeps the scroll offset across routes otherwise)
   useEffect(() => { window.scrollTo(0, 0); }, [loc.pathname]);
 

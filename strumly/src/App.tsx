@@ -3,7 +3,9 @@ import { Layout, useTheme } from './components/Layout';
 import { useStore } from './lib/store';
 import { Onboarding } from './pages/Onboarding';
 import { Home } from './pages/Home';
-import { Learn } from './pages/Learn';
+import { LearnHub } from './pages/LearnHub';
+import { Songs } from './pages/Songs';
+import { SongPage } from './pages/SongPage';
 import { ModulePage } from './pages/ModulePage';
 import { LessonPage } from './pages/LessonPage';
 import { AssessmentPage } from './pages/AssessmentPage';
@@ -21,11 +23,15 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
-        <Route path="/learn" element={<Learn />} />
+        <Route path="/learn" element={<LearnHub tab="lessons" />} />
+        <Route path="/learn/practice" element={<LearnHub tab="practice" />} />
+        <Route path="/songs" element={<Songs />} />
+        <Route path="/songs/:id" element={<SongPage />} />
+        <Route path="/songs/:id/:mode" element={<SongPage />} />
         <Route path="/learn/module/:id" element={<ModulePage />} />
         <Route path="/learn/lesson/:id" element={<LessonPage />} />
         <Route path="/learn/assessment/:id" element={<AssessmentPage />} />
-        <Route path="/practice" element={<Practice />} />
+        <Route path="/practice" element={<Navigate to="/learn/practice" replace />} />
         <Route path="/practice/session" element={<Practice />} />
         <Route path="/practice/play/:id" element={<GamePlay />} />
         <Route path="/challenges" element={<Navigate to="/practice" replace />} />

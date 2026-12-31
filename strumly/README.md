@@ -52,6 +52,10 @@ Every exercise except plain multiple-choice quizzes can listen to your guitar. T
 | Play along (tab) | Follow mode walks through the tab note by note and reports accuracy |
 | Ear training | Play the interval or a chord of the same quality back |
 
+## Songs
+
+The Songs tab ships a library of traditional and public-domain songs with full lyrics and chords, so they can be printed in the app legally. Any other song can be added by pasting its chord sheet (chords over lyrics, or inline `[G]brackets`); Strumly parses it into a sheet with diagrams, transposing, drills built from the song's own chord changes, and a metronome-driven play-along that grades each strum with the microphone.
+
 ## Install on your phone (iOS and Android)
 
 Strumly is a progressive web app: one build serves both platforms, installs from the browser, works offline and keeps all progress on the device. The live app is at **https://amithknair.github.io/strumly/** (published from this repository by GitHub Pages); open that address on the phone.

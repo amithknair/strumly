@@ -12,7 +12,7 @@ import { ArtTile, categoryGlyph, gameGlyph } from '../components/Art';
 
 type Tab = 'routine' | 'drills' | 'games';
 
-export function Practice() {
+export function Practice({ embedded = false }: { embedded?: boolean }) {
   const s = useStore();
   const nav = useNavigate();
   const loc = useLocation();
@@ -32,12 +32,12 @@ export function Practice() {
   const dailyDone = s.dailyChallengeDone === todayISO();
 
   const start = (list: Drill[]) => { if (list.length) { setFinished(false); setRunning({ list, idx: 0 }); nav('/practice/session', { replace: true }); } };
-  const stop = () => { setRunning(null); nav('/practice', { replace: true }); };
+  const stop = () => { setRunning(null); nav('/learn/practice', { replace: true }); };
   const onDone = (score: number) => {
     if (!running) return;
     const d = running.list[running.idx];
     s.logSession({ minutes: d.minutes, xp: Math.round(d.xp * Math.max(0.3, score)), kind: 'practice', label: d.title });
-    if (running.idx + 1 >= running.list.length) { setFinished(true); setRunning(null); nav('/practice', { replace: true }); }
+    if (running.idx + 1 >= running.list.length) { setFinished(true); setRunning(null); nav('/learn/practice', { replace: true }); }
     else setRunning({ ...running, idx: running.idx + 1 });
   };
 
@@ -58,7 +58,7 @@ export function Practice() {
 
   return (
     <div>
-      <PageHeader title="Practice" />
+      {!embedded && <PageHeader title="Practice" />}
       {finished && <div className="card p-4 mb-4 flex items-center gap-3 animate-pop"><IconCheck className="text-sys-green" size={20} /><div className="text-body">Session complete. Nice work.</div></div>}
       <Segmented value={tab} onChange={setTab} options={[{ value: 'routine', label: 'Routine' }, { value: 'drills', label: 'Drills' }, { value: 'games', label: 'Games' }]} />
 

@@ -4,7 +4,7 @@ import { PageHeader, Group, Row, Ring } from '../components/ui';
 import { IconCheck, IconLock } from '../components/Icons';
 import { ArtTile, Glyph, levelGlyph, moduleGlyph } from '../components/Art';
 
-export function Learn() {
+export function Learn({ embedded = false }: { embedded?: boolean }) {
   const lessons = useStore((s) => s.lessons);
   const assessments = useStore((s) => s.assessments);
   const startLevel = useStore((s) => s.startLevel);
@@ -12,7 +12,7 @@ export function Learn() {
 
   return (
     <div>
-      <PageHeader title="Learn" subtitle="Five levels, from your first note to the stage." />
+      {!embedded && <PageHeader title="Learn" subtitle="Five levels, from your first note to the stage." />}
       {LEVELS.map((lvl) => {
         const lp = levelProgress(lvl, prog);
         const open = lvl.modules.some((m) => isModuleUnlocked(m.id, prog, startLevel));

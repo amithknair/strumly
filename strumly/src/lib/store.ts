@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { Profile, LessonProgress, AssessmentResult, PracticeSession, ChallengeScore, Theme } from './types';
+import type { Profile, LessonProgress, AssessmentResult, PracticeSession, ChallengeScore, Theme, SongProgress } from './types';
+import type { Song } from '../data/songs';
 import { BADGES, daysBetween, todayISO } from './gamification';
 
 export interface StrumlyState {
@@ -29,6 +30,9 @@ export interface StrumlyState {
   toolsUsed: string[];
   customRoutine: string[]; // drill ids
   newBadges: string[]; // queue for toast display
+  songs: Record<string, Song>;        // songs the learner added
+  songProgress: Record<string, SongProgress>;
+  recentSongs: string[];              // most recent first
 
   // actions
   setProfile: (p: Profile) => void;
@@ -44,6 +48,10 @@ export interface StrumlyState {
   markToolUsed: (tool: string) => void;
   setCustomRoutine: (ids: string[]) => void;
   popBadges: () => void;
+  addSong: (song: Song) => void;
+  removeSong: (id: string) => void;
+  openSong: (id: string) => void;
+  recordSong: (id: string, kind: 'play' | 'drill', score: number, minutes: number, xp: number, label: string) => void;
   resetProgress: () => void;
   resetAll: () => void;
 }
@@ -64,6 +72,8 @@ const initialProgress = {
   toolsUsed: [],
   customRoutine: [],
   newBadges: [],
+  songProgress: {},
+  recentSongs: [],
 };
 
 export const useStore = create<StrumlyState>()(
@@ -152,6 +162,7 @@ export const useStore = create<StrumlyState>()(
         soundOn: true,
         micOn: false,
         ...initialProgress,
+        songs: {},
 
         setProfile: (p) => set({ profile: p }),
         finishOnboarding: (startLevel, placementDone) => set({ onboarded: true, startLevel, placementDone }),
@@ -223,8 +234,23 @@ export const useStore = create<StrumlyState>()(
         },
         setCustomRoutine: (ids) => set({ customRoutine: ids }),
         popBadges: () => set({ newBadges: [] }),
+        addSong: (song) => set((s) => ({ songs: { ...s.songs, [song.id]: { ...song, custom: true, addedAt: new Date().toISOString() } } })),
+        removeSong: (id) => set((s) => { const songs = { ...s.songs }; delete songs[id]; return { songs, recentSongs: s.recentSongs.filter((x) => x !== id) }; }),
+        openSong: (id) => set((s) => ({ recentSongs: [id, ...s.recentSongs.filter((x) => x !== id)].slice(0, 8) })),
+        recordSong: (id, kind, score, minutes, xp, label) => {
+          const s = get();
+          const prev = s.songProgress[id] ?? { plays: 0, drillBest: 0, playBest: 0, minutes: 0, lastPlayed: '' };
+          const { sessions, goalHits } = addSession({ minutes, xp, kind: 'song', label });
+          touch({
+            xp: s.xp + xp,
+            sessions,
+            goalHits,
+            songProgress: { ...s.songProgress, [id]: { plays: prev.plays + (kind === 'play' ? 1 : 0), drillBest: kind === 'drill' ? Math.max(prev.drillBest, score) : prev.drillBest, playBest: kind === 'play' ? Math.max(prev.playBest, score) : prev.playBest, minutes: prev.minutes + minutes, lastPlayed: new Date().toISOString() } },
+            recentSongs: [id, ...s.recentSongs.filter((x) => x !== id)].slice(0, 8),
+          });
+        },
         resetProgress: () => set({ ...initialProgress }),
-        resetAll: () => set({ profile: null, onboarded: false, placementDone: false, startLevel: 1, ...initialProgress }),
+        resetAll: () => set({ profile: null, onboarded: false, placementDone: false, startLevel: 1, songs: {}, ...initialProgress }),
       };
     },
     { name: 'strumly-v1' },
@@ -255,4 +281,11 @@ export function minutesByDay(sessions: PracticeSession[], days: number) {
     out.push({ date: key, minutes: day.reduce((a, b) => a + b.minutes, 0), xp: day.reduce((a, b) => a + b.xp, 0) });
   }
   return out;
+}
+
+/** 0..1 mastery of a song: play-along runs and accuracy, plus the practice drills. */
+export function songMastery(p?: SongProgress) {
+  if (!p) return 0;
+  const plays = Math.min(1, p.plays / 5);
+  return Math.min(1, 0.35 * plays + 0.35 * p.playBest + 0.3 * p.drillBest);
 }
