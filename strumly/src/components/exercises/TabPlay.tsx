@@ -95,14 +95,14 @@ export function TabPlay({ exercise, onComplete }: { exercise: Exercise; onComple
         <div className="mt-4 card p-4">
           <div className="flex items-center justify-between">
             <div className="font-semibold">{finished ? 'Played through' : 'Listening'}</div>
-            <div className="text-sm font-bold text-muted tabular-nums">{Math.min(idx, events.length)} / {events.length} notes</div>
+            <div className="text-footnote font-semibold text-muted tabular-nums">{Math.min(idx, events.length)} / {events.length} notes</div>
           </div>
           <div className="mt-3 h-1 rounded-full bg-fill overflow-hidden"><div className="h-1 bg-tint rounded-full transition-all" style={{ width: `${(Math.min(idx, events.length) / Math.max(1, events.length)) * 100}%` }} /></div>
           <Heard text={heard?.text ?? null} ok={heard?.ok} />
           {finished && (
             <div className="text-center mt-4 animate-pop">
               <div className="text-4xl font-bold" style={{ color: accuracy >= 0.8 ? 'rgb(var(--green))' : accuracy >= 0.5 ? 'rgb(var(--yellow))' : 'rgb(var(--red))' }}>{Math.round(accuracy * 100)}%</div>
-              <div className="text-sm font-bold text-muted mt-1">{hits} right · {wrong} wrong note{wrong === 1 ? '' : 's'} along the way</div>
+              <div className="text-footnote font-semibold text-muted mt-1">{hits} right · {wrong} wrong note{wrong === 1 ? '' : 's'} along the way</div>
               <div className="flex gap-2 mt-4">
                 <button onClick={restart} className="btn-ghost flex-1">Again</button>
                 <button onClick={() => onComplete(Math.max(0.3, accuracy))} className="btn-primary flex-1">Continue</button>
@@ -115,7 +115,7 @@ export function TabPlay({ exercise, onComplete }: { exercise: Exercise; onComple
         <div className="mt-4 card p-4">
           <div className="flex items-center justify-between">
             <div className="font-semibold">Practise it on your guitar</div>
-            <div className="text-sm font-bold text-muted tabular-nums">⏱ {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')}</div>
+            <div className="text-footnote font-semibold text-muted tabular-nums">⏱ {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')}</div>
           </div>
           <p className="text-sm text-muted font-semibold mt-1">Play along with the tab above. When you are ready, rate how it went honestly – this drives your recommendations. Turn the mic on to have it checked for you.</p>
           {!ready && <div className="mt-3 h-2 rounded-full bg-line overflow-hidden"><div className="h-2 bg-tint rounded-full transition-all" style={{ width: `${(secs / MIN_SECONDS) * 100}%` }} /></div>}
@@ -124,7 +124,7 @@ export function TabPlay({ exercise, onComplete }: { exercise: Exercise; onComple
             <button disabled={!ready} onClick={() => onComplete(0.75)} className="btn bg-sys-yellow/25 text-ink disabled:opacity-40">🙂<br /><span className="text-xs">Mostly clean</span></button>
             <button disabled={!ready} onClick={() => onComplete(1)} className="btn bg-sys-green/15 text-sys-green disabled:opacity-40">🤘<br /><span className="text-xs">Nailed it</span></button>
           </div>
-          {!ready && <p className="text-center text-xs text-muted font-semibold mt-2">Practise for at least {MIN_SECONDS} seconds before rating.</p>}
+          {!ready && <p className="text-center text-caption text-muted mt-2">Practise for at least {MIN_SECONDS} seconds before rating.</p>}
         </div>
       )}
     </div>

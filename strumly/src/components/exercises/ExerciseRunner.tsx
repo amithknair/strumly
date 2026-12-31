@@ -9,6 +9,7 @@ import { TabPlay } from './TabPlay';
 import { EarInterval, EarChord } from './EarTraining';
 import { StaffRead } from './StaffRead';
 import { MicChip, MicProvider, micSupported } from './Mic';
+import { Glyph, kindGlyph } from '../Art';
 
 export const KIND_LABEL: Record<Exercise['kind'], { label: string; icon: string }> = {
   'chord-quiz': { label: 'Chord recognition', icon: '👀' },
@@ -31,8 +32,8 @@ export function ExerciseRunner({ exercise, onComplete }: { exercise: Exercise; o
     <MicProvider supported={mic}>
       <div className="card p-4 sm:p-6 animate-slideUp" key={exercise.id}>
         <div className="flex items-center gap-2 mb-1">
-          <span className="chip bg-tint/10 text-tint">{meta.icon} {meta.label}</span>
-          {exercise.xp > 0 && <span className="chip bg-sys-yellow/30 text-ink">+{exercise.xp} XP</span>}
+          <span className="chip bg-tint/10 text-tint"><Glyph name={kindGlyph(exercise.kind)} size={13} strokeWidth={2.2} /> {meta.label}</span>
+          {exercise.xp > 0 && <span className="chip bg-fill text-ink">+{exercise.xp} XP</span>}
           <span className="flex-1" />
           {mic && <MicChip />}
         </div>

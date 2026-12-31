@@ -3,6 +3,7 @@ import { useStore, todayMinutes } from '../lib/store';
 import { nextUp } from '../data/curriculum';
 import { Ring, Group, Row } from '../components/ui';
 import { IconFlame } from '../components/Icons';
+import { ArtTile, GuitarArt, moduleGlyph } from '../components/Art';
 
 export function Home() {
   const s = useStore();
@@ -11,18 +12,19 @@ export function Home() {
   const goal = s.profile?.dailyMinutes ?? 10;
   const done = mins >= goal;
   const day = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+  const first = s.profile?.name?.split(' ')[0];
 
   return (
     <div>
       <div className="pt-3 pb-4">
-        <div className="text-footnote uppercase tracking-wide text-muted">{day}</div>
-        <h1 className="h1">Today</h1>
+        <div className="label">{day}</div>
+        <h1 className="h1">{first ? `Hello, ${first}` : 'Today'}</h1>
       </div>
 
       {/* Goal */}
       <div className="card p-4 flex items-center gap-4">
-        <Ring value={Math.min(1, mins / goal)} size={64} stroke={7} color={done ? 'rgb(var(--green))' : 'rgb(var(--tint))'}>
-          <span className="text-subhead font-semibold">{mins}</span>
+        <Ring value={Math.min(1, mins / goal)} size={60} stroke={6} color={done ? 'rgb(var(--green))' : 'rgb(var(--tint))'}>
+          <span className="text-subhead font-semibold tabular-nums">{mins}</span>
         </Ring>
         <div className="flex-1">
           <div className="text-headline font-semibold">{done ? 'Goal reached' : `${goal - mins} min to go`}</div>
@@ -34,13 +36,21 @@ export function Home() {
       {/* Next lesson */}
       {next ? (
         <Group title="Up next">
-          <div className="p-4">
-            <div className="text-footnote text-muted">{next.module.title}</div>
-            <div className="text-title3 font-semibold mt-0.5">{next.kind === 'lesson' ? next.lesson.title : next.assessment.title}</div>
-            <p className="text-subhead text-muted mt-1">{next.kind === 'lesson' ? next.lesson.summary : `Pass this to complete the module. ${Math.round(next.assessment.passMark * 100)}% to pass.`}</p>
-            <Link to={next.kind === 'lesson' ? `/learn/lesson/${next.lesson.id}` : `/learn/assessment/${next.assessment.id}`} className="btn-primary w-full mt-4">
-              {next.kind === 'lesson' ? `Start lesson · ${next.lesson.minutes} min` : 'Start assessment'}
-            </Link>
+          <div className="relative overflow-hidden">
+            <GuitarArt className="absolute -right-24 -top-4 w-[340px] text-ink opacity-[0.07] dark:opacity-[0.12] pointer-events-none" />
+            <div className="relative p-4">
+              <div className="flex items-center gap-3">
+                <ArtTile name={moduleGlyph(next.module.id, next.module.title)} size={40} />
+                <div className="min-w-0">
+                  <div className="text-footnote text-muted truncate">{next.module.title}</div>
+                  <div className="text-title3 font-semibold leading-tight">{next.kind === 'lesson' ? next.lesson.title : next.assessment.title}</div>
+                </div>
+              </div>
+              <p className="text-subhead text-muted mt-3">{next.kind === 'lesson' ? next.lesson.summary : `Pass this to complete the module. ${Math.round(next.assessment.passMark * 100)}% to pass.`}</p>
+              <Link to={next.kind === 'lesson' ? `/learn/lesson/${next.lesson.id}` : `/learn/assessment/${next.assessment.id}`} className="btn-primary w-full mt-4">
+                {next.kind === 'lesson' ? `Start lesson · ${next.lesson.minutes} min` : 'Start assessment'}
+              </Link>
+            </div>
           </div>
         </Group>
       ) : (
@@ -48,7 +58,8 @@ export function Home() {
       )}
 
       <Group title="Practice">
-        <Row to="/practice/session" title="Today's routine" subtitle={`${goal} minutes · drills for your level`} chevron />
+        <Row to="/practice/session" leading={<ArtTile name="metronome" />} title="Today's routine" subtitle={`${goal} minutes · drills for your level`} chevron />
+        <Row to="/tools/tuner" leading={<ArtTile name="tuner" />} title="Tune up" subtitle="Microphone tuner and reference tones" chevron />
       </Group>
     </div>
   );

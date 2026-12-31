@@ -24,7 +24,7 @@ export function ChordLibrary() {
       <div className="card p-4 flex flex-col sm:flex-row gap-3 sm:items-center mb-4">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search chords (e.g. Am, sus, barre)…" className="input sm:max-w-xs" />
         <div className="flex gap-1.5 flex-wrap flex-1">{QUALITIES.map((o) => <button key={o.v} onClick={() => setQuality(o.v)} className={`chip ${quality === o.v ? 'bg-tint text-white' : 'bg-fill'}`}>{o.l}</button>)}</div>
-        <label className="flex items-center gap-2 text-sm font-bold text-muted whitespace-nowrap"><input type="checkbox" checked={onlyLearned} onChange={(e) => setOnlyLearned(e.target.checked)} className="accent-tint w-4 h-4" />Learned only ({learned.length})</label>
+        <label className="flex items-center gap-2 text-footnote font-semibold text-muted whitespace-nowrap"><input type="checkbox" checked={onlyLearned} onChange={(e) => setOnlyLearned(e.target.checked)} className="accent-tint w-4 h-4" />Learned only ({learned.length})</label>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3 text-ink">
         {list.map((c) => (

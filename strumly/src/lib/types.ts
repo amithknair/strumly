@@ -17,7 +17,7 @@ export interface Profile {
 }
 
 // ---------- Curriculum ----------
-export type BlockType = 'text' | 'tip' | 'chord' | 'chords' | 'tab' | 'fretboard' | 'list' | 'callout' | 'strum' | 'staff';
+export type BlockType = 'text' | 'tip' | 'chord' | 'chords' | 'tab' | 'fretboard' | 'list' | 'callout' | 'strum' | 'staff' | 'art';
 
 export interface ContentBlock {
   type: BlockType;
@@ -36,6 +36,7 @@ export interface ContentBlock {
   timeSig?: string;        // e.g. '4/4'
   showNames?: boolean;     // print note names under the staff
   bpm?: number;
+  art?: 'anatomy' | 'strings' | 'fretting'; // illustration for 'art'
 }
 
 export type ExerciseKind =

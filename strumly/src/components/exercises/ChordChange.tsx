@@ -77,9 +77,9 @@ export function ChordChange({ exercise, onComplete }: { exercise: Exercise; onCo
       </div>
       {phase === 'idle' && (
         <div className="space-y-3">
-          <label className="flex items-center justify-center gap-2 text-sm font-bold text-muted"><input type="checkbox" checked={useMetro} onChange={(e) => setUseMetro(e.target.checked)} className="accent-tint w-4 h-4" /> Metronome at {exercise.bpm ?? 60} BPM</label>
+          <label className="flex items-center justify-center gap-2 text-footnote font-semibold text-muted"><input type="checkbox" checked={useMetro} onChange={(e) => setUseMetro(e.target.checked)} className="accent-tint w-4 h-4" /> Metronome at {exercise.bpm ?? 60} BPM</label>
           <button onClick={start} className="btn-primary w-full h-14 text-lg">▶ Start 60 seconds</button>
-          <p className="text-center text-xs text-muted font-semibold">Tap the big button (or space bar) every time you land the next chord cleanly.</p>
+          <p className="text-center text-caption text-muted">Tap the big button (or space bar) every time you land the next chord cleanly.</p>
         </div>
       )}
       {phase === 'running' && (
@@ -90,9 +90,9 @@ export function ChordChange({ exercise, onComplete }: { exercise: Exercise; onCo
             <div className="text-3xl font-bold tabular-nums text-tint">{count}</div>
           </div>
           <button onPointerDown={(e) => { e.preventDefault(); bump(); }} className="w-full h-40 rounded-[14px] bg-tint text-white active:scale-[0.97] transition select-none touch-none">
-            <div className="text-sm font-bold opacity-80">now play</div>
+            <div className="text-footnote font-semibold opacity-80">now play</div>
             <div className="text-4xl font-bold">{nextChord.replace('sharp', '#')}</div>
-            <div className="text-xs font-bold opacity-80 mt-1">{listening ? 'strum it, or tap when you land it' : 'tap when you land it'}</div>
+            <div className="text-caption font-semibold opacity-80 mt-1">{listening ? 'strum it, or tap when you land it' : 'tap when you land it'}</div>
           </button>
           <Heard text={heard?.text ?? null} ok={heard?.ok} />
           <button onClick={finish} className="btn-ghost w-full mt-3">Stop early</button>

@@ -63,7 +63,7 @@ export function MetronomeTool() {
         <div className="text-center">
           <div className="label">Tempo</div>
           <div className="text-7xl font-bold tabular-nums">{bpm}</div>
-          <div className="text-sm font-bold text-muted">BPM · {PRESETS.slice().reverse().find((p) => bpm >= p.b)?.l ?? 'Grave'}</div>
+          <div className="text-footnote font-semibold text-muted">BPM · {PRESETS.slice().reverse().find((p) => bpm >= p.b)?.l ?? 'Grave'}</div>
         </div>
         <div className="flex items-center gap-3 mt-5">
           <button onClick={() => setBpm((b) => Math.max(30, b - 1))} className="w-12 h-12 rounded-xl bg-fill font-bold text-xl">−</button>
@@ -91,11 +91,11 @@ export function MetronomeTool() {
           <div className="flex gap-2">{[{ v: 1, l: '♩ Quarter' }, { v: 2, l: '♫ Eighth' }, { v: 3, l: 'Triplet' }, { v: 4, l: '16th' }].map((o) => <button key={o.v} onClick={() => setSub(o.v)} className={`flex-1 py-2 rounded-xl font-bold text-sm ${sub === o.v ? 'bg-tint text-white' : 'bg-fill'}`}>{o.l}</button>)}</div>
         </div>
         <div className="card p-5">
-          <label className="flex items-center justify-between cursor-pointer"><div><div className="font-semibold">Speed trainer</div><div className="text-xs text-muted font-semibold">Automatically increases tempo as you play.</div></div><input type="checkbox" checked={trainer} onChange={(e) => setTrainer(e.target.checked)} className="w-5 h-5 accent-tint" /></label>
+          <label className="flex items-center justify-between cursor-pointer"><div><div className="font-semibold">Speed trainer</div><div className="text-caption text-muted">Automatically increases tempo as you play.</div></div><input type="checkbox" checked={trainer} onChange={(e) => setTrainer(e.target.checked)} className="w-5 h-5 accent-tint" /></label>
           {trainer && (
             <div className="grid grid-cols-2 gap-3 mt-4">
-              <div><div className="label mb-1">Every</div><div className="flex gap-1">{[2, 4, 8].map((n) => <button key={n} onClick={() => setTrainerBars(n)} className={`flex-1 py-1.5 rounded-lg text-sm font-bold ${trainerBars === n ? 'bg-tint text-white' : 'bg-fill'}`}>{n} bars</button>)}</div></div>
-              <div><div className="label mb-1">Add</div><div className="flex gap-1">{[2, 5, 10].map((n) => <button key={n} onClick={() => setTrainerStep(n)} className={`flex-1 py-1.5 rounded-lg text-sm font-bold ${trainerStep === n ? 'bg-tint text-white' : 'bg-fill'}`}>+{n}</button>)}</div></div>
+              <div><div className="label mb-1">Every</div><div className="flex gap-1">{[2, 4, 8].map((n) => <button key={n} onClick={() => setTrainerBars(n)} className={`flex-1 py-1.5 rounded-lg text-footnote font-semibold ${trainerBars === n ? 'bg-tint text-white' : 'bg-fill'}`}>{n} bars</button>)}</div></div>
+              <div><div className="label mb-1">Add</div><div className="flex gap-1">{[2, 5, 10].map((n) => <button key={n} onClick={() => setTrainerStep(n)} className={`flex-1 py-1.5 rounded-lg text-footnote font-semibold ${trainerStep === n ? 'bg-tint text-white' : 'bg-fill'}`}>+{n}</button>)}</div></div>
             </div>
           )}
         </div>

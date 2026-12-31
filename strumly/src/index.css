@@ -2,37 +2,37 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Apple semantic colours (iOS system palette) */
+/* Strumly palette: white, black and blue. Dark mode flips white and black and lifts the blue. */
 :root {
-  --tint: 255 120 63;          /* Strumly orange as the app tint */
-  --bg: 242 242 247;           /* systemGroupedBackground */
-  --surface: 255 255 255;      /* secondarySystemGroupedBackground */
-  --surface2: 242 242 247;     /* tertiary */
-  --label: 0 0 0;
-  --label2: 60 60 67;          /* use with /60 */
-  --label3: 60 60 67;          /* use with /30 */
-  --separator: 60 60 67;       /* use with /29 */
-  --fill: 120 120 128;         /* use with /20 */
-  --green: 52 199 89;
-  --red: 255 59 48;
-  --yellow: 255 204 0;
-  --blue: 0 122 255;
+  --tint: 0 91 255;            /* Strumly blue */
+  --bg: 255 255 255;
+  --surface: 246 247 250;      /* cards on the white page */
+  --surface2: 234 237 243;
+  --label: 9 10 14;            /* near-black ink */
+  --label2: 60 64 75;          /* use with /60 */
+  --label3: 60 64 75;          /* use with /30 */
+  --separator: 20 24 40;       /* use with low alpha */
+  --fill: 110 118 140;         /* use with low alpha */
+  --green: 24 170 94;
+  --red: 232 56 56;
+  --yellow: 245 185 20;
+  --blue: 0 91 255;
   color-scheme: light;
 }
 .dark {
-  --tint: 255 138 87;
+  --tint: 74 141 255;
   --bg: 0 0 0;
-  --surface: 28 28 30;
-  --surface2: 44 44 46;
+  --surface: 17 18 22;
+  --surface2: 31 33 40;
   --label: 255 255 255;
-  --label2: 235 235 245;
-  --label3: 235 235 245;
-  --separator: 84 84 88;
-  --fill: 120 120 128;
-  --green: 48 209 88;
-  --red: 255 69 58;
-  --yellow: 255 214 10;
-  --blue: 10 132 255;
+  --label2: 226 229 238;
+  --label3: 226 229 238;
+  --separator: 200 206 224;
+  --fill: 140 148 170;
+  --green: 52 211 122;
+  --red: 255 84 84;
+  --yellow: 255 204 51;
+  --blue: 74 141 255;
   color-scheme: dark;
 }
 
@@ -42,22 +42,25 @@ body {
   @apply bg-bg text-ink font-sans antialiased text-body;
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
-  font-feature-settings: 'cv11', 'ss01';
+  font-feature-settings: 'cv11', 'ss01', 'tnum' 0;
 }
 * { scrollbar-width: thin; scrollbar-color: rgb(var(--fill) / 0.4) transparent; }
 select, input { font: inherit; }
 
 @layer utilities {
-  .text-muted { color: rgb(var(--label2) / 0.6); }
-  .text-faint { color: rgb(var(--label3) / 0.3); }
-  .border-line { border-color: rgb(var(--separator) / 0.29); }
-  .divide-line > :not([hidden]) ~ :not([hidden]) { border-color: rgb(var(--separator) / 0.29); }
-  .bg-fill { background-color: rgb(var(--fill) / 0.16); }
-  .bg-fill2 { background-color: rgb(var(--fill) / 0.26); }
-  .bg-line { background-color: rgb(var(--separator) / 0.29); }
-  .bg-line\/60 { background-color: rgb(var(--separator) / 0.18); }
-  .bg-line\/70 { background-color: rgb(var(--separator) / 0.2); }
-  .bg-line\/50 { background-color: rgb(var(--separator) / 0.15); }
+  .text-muted { color: rgb(var(--label2) / 0.62); }
+  .text-faint { color: rgb(var(--label3) / 0.32); }
+  .border-line { border-color: rgb(var(--separator) / 0.12); }
+  .divide-line > :not([hidden]) ~ :not([hidden]) { border-color: rgb(var(--separator) / 0.12); }
+  .bg-fill { background-color: rgb(var(--fill) / 0.12); }
+  .bg-fill2 { background-color: rgb(var(--fill) / 0.22); }
+  .bg-line { background-color: rgb(var(--separator) / 0.14); }
+  .bg-line\/60 { background-color: rgb(var(--separator) / 0.1); }
+  .bg-line\/70 { background-color: rgb(var(--separator) / 0.11); }
+  .bg-line\/50 { background-color: rgb(var(--separator) / 0.08); }
+  /* black-on-white in light mode, white-on-black in dark: the premium primary */
+  .bg-ink { background-color: rgb(var(--label)); }
+  .text-bg { color: rgb(var(--bg)); }
   .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
   .pt-safe { padding-top: env(safe-area-inset-top); }
   /* sticky bars sit below the notch and paint the area behind the status bar */
@@ -66,27 +69,30 @@ select, input { font: inherit; }
 }
 
 @layer components {
-  /* inset grouped container */
-  .card { @apply bg-surface rounded-[12px]; }
-  .group-title { @apply text-footnote uppercase tracking-wide px-4 mb-2 mt-6 text-muted; }
-  .row { @apply flex items-center gap-3 px-4 min-h-[44px] py-2.5 text-body; }
+  /* grouped container: soft surface with a hairline edge */
+  .card { @apply bg-surface rounded-[16px]; box-shadow: inset 0 0 0 1px rgb(var(--separator) / 0.06); }
+  .dark .card { box-shadow: inset 0 0 0 1px rgb(var(--separator) / 0.08); }
+  .group-title { @apply text-caption font-semibold uppercase tracking-[0.08em] px-4 mb-2 mt-7 text-muted; }
+  .row { @apply flex items-center gap-3 px-4 min-h-[48px] py-2.5 text-body; }
   .row + .row { @apply relative; }
-  .row + .row::before { content: ''; position: absolute; left: 1rem; right: 0; top: 0; height: 1px; background: rgb(var(--separator) / 0.29); }
+  .row + .row::before { content: ''; position: absolute; left: 1rem; right: 0; top: 0; height: 1px; background: rgb(var(--separator) / 0.08); }
   .chev { @apply text-faint text-subhead; }
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-[12px] px-4 h-[50px] text-headline font-semibold transition active:opacity-70 disabled:opacity-40 disabled:pointer-events-none select-none; }
-  .btn-primary { @apply btn bg-tint text-white; }
-  .btn-secondary { @apply btn bg-fill text-tint; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-[14px] px-4 h-[48px] text-headline font-semibold transition active:opacity-70 disabled:opacity-40 disabled:pointer-events-none select-none; }
+  .btn-primary { @apply btn bg-ink text-bg; }
+  .btn-secondary { @apply btn bg-tint/10 text-tint; }
   .btn-ghost { @apply btn bg-fill text-ink; }
   .btn-outline { @apply btn text-tint; }
-  .btn-sm { @apply h-[34px] px-3.5 text-subhead rounded-full; }
+  .btn-sm { @apply h-[32px] px-3.5 text-footnote rounded-full; }
   .chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-caption font-semibold bg-fill text-muted; }
-  .input { @apply w-full rounded-[10px] bg-fill px-3 h-[44px] text-body text-ink outline-none focus:ring-2 focus:ring-tint/40 placeholder:text-faint; }
-  .h1 { @apply text-large font-bold tracking-tight; }
+  .input { @apply w-full rounded-[12px] bg-fill px-3 h-[46px] text-body text-ink outline-none focus:ring-2 focus:ring-tint/40 placeholder:text-faint; }
+  .h1 { @apply text-large font-bold tracking-[-0.02em]; }
   .h2 { @apply text-title2 font-bold tracking-tight; }
   .h3 { @apply text-headline font-semibold; }
-  .label { @apply text-footnote uppercase tracking-wide text-muted; }
-  .seg { @apply inline-flex rounded-[9px] bg-fill p-0.5 gap-0.5 w-full; }
-  .seg > button { @apply flex-1 h-8 rounded-[7px] text-footnote font-semibold text-ink transition; }
-  .seg > button[data-on='true'] { @apply bg-surface shadow-[0_1px_3px_rgba(0,0,0,0.12)]; }
+  .label { @apply text-caption font-semibold uppercase tracking-[0.08em] text-muted; }
+  .seg { @apply inline-flex rounded-[11px] bg-fill p-0.5 gap-0.5 w-full; }
+  .seg > button { @apply flex-1 h-8 rounded-[9px] text-footnote font-semibold text-ink transition; }
+  .seg > button[data-on='true'] { @apply bg-bg shadow-[0_1px_3px_rgba(0,0,0,0.10)]; }
   .dark .seg > button[data-on='true'] { @apply bg-surface2; }
+  /* tile that holds a piece of line artwork */
+  .art-tile { @apply shrink-0 rounded-[12px] bg-tint/10 text-tint flex items-center justify-center; }
 }

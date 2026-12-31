@@ -15,7 +15,7 @@ export function Logo({ size = 28 }: { size?: number }) {
   return (
     <div className="flex items-center gap-2 text-tint">
       <PickMark size={size} />
-      <span className="font-bold tracking-tight text-ink" style={{ fontSize: size * 0.7 }}>Strumly</span>
+      <span className="font-bold tracking-[-0.03em] text-ink" style={{ fontSize: size * 0.7 }}>Strumly</span>
     </div>
   );
 }

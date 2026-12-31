@@ -63,7 +63,7 @@ export function EarInterval({ exercise, onComplete }: { exercise: Exercise; onCo
       <MicHint text="After listening, play the two notes on your guitar; the mic works out the interval." />
       <div className="text-center mb-4">
         <button onClick={play} className="w-28 h-28 rounded-full bg-tint text-white text-4xl active:scale-95 transition">🔊</button>
-        <div className="text-sm font-bold text-muted mt-2">{listening ? 'Tap to hear two notes, then play them back or pick the interval.' : 'Tap to hear two notes. What interval is it?'}</div>
+        <div className="text-footnote font-semibold text-muted mt-2">{listening ? 'Tap to hear two notes, then play them back or pick the interval.' : 'Tap to hear two notes. What interval is it?'}</div>
       </div>
       <Heard text={heard?.text ?? null} ok={heard?.ok} />
       <OptionGrid options={options.map((o) => INTERVALS[o].name)} onPick={pick} picked={picked} answer={answer} disabled={!played} />
@@ -119,7 +119,7 @@ export function EarChord({ onComplete }: { exercise?: Exercise; onComplete: (s: 
       <MicHint text="After listening, strum a chord of the same type (any root) and the mic will judge major or minor." />
       <div className="text-center mb-4">
         <button onClick={play} className="w-28 h-28 rounded-full bg-tint text-white text-4xl active:scale-95 transition">🔊</button>
-        <div className="text-sm font-bold text-muted mt-2">{listening ? 'Tap to hear a chord, then strum one like it or choose.' : 'Tap to hear a chord. Is it major (bright) or minor (dark)?'}</div>
+        <div className="text-footnote font-semibold text-muted mt-2">{listening ? 'Tap to hear a chord, then strum one like it or choose.' : 'Tap to hear a chord. Is it major (bright) or minor (dark)?'}</div>
       </div>
       <Heard text={heard?.text ?? null} ok={heard?.ok} />
       <OptionGrid options={['Major 😊', 'Minor 😢']} onPick={pick} picked={picked} answer={answer} disabled={!played} />

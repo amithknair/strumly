@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { PickMark } from '../components/Logo';
+import { Logo } from '../components/Logo';
+import { GuitarArt } from '../components/Art';
 import { useStore } from '../lib/store';
 import type { Experience, Goal, GuitarType, Minutes } from '../lib/types';
 import { PLACEMENT_QUESTIONS } from '../data/curriculum';
@@ -53,8 +54,9 @@ export function Onboarding() {
   if (step === 0)
     return (
       <div className="min-h-full flex flex-col items-center justify-center text-center px-6 max-w-sm mx-auto pt-safe pb-safe">
-        <div className="text-tint"><PickMark size={72} /></div>
-        <h1 className="h1 mt-6">Your guitar journey starts here</h1>
+        <Logo size={26} />
+        <GuitarArt className="w-full max-w-[320px] mt-10 text-ink" />
+        <h1 className="h1 mt-8">Your guitar journey starts here</h1>
         <p className="text-subhead text-muted mt-2">Learn step by step, practise with interactive exercises and play real songs.</p>
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" className="input text-center mt-8" maxLength={24} />
         <button onClick={() => setStep(1)} className="btn-primary w-full mt-3">Get started</button>

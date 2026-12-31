@@ -8,6 +8,7 @@ import { todayISO } from '../lib/gamification';
 import { LEVELS, levelProgress } from '../data/curriculum';
 import { GAMES, dailyChallenge } from '../data/challenges';
 import { IconClose, IconCheck } from '../components/Icons';
+import { ArtTile, categoryGlyph, gameGlyph } from '../components/Art';
 
 type Tab = 'routine' | 'drills' | 'games';
 
@@ -64,13 +65,13 @@ export function Practice() {
       {tab === 'routine' && (
         <>
           <Group title={`Today · ${routine.reduce((a, d) => a + d.minutes, 0)} min`} footer="Built from your daily goal and level. Changes every day.">
-            {routine.map((d) => <Row key={d.id} onClick={() => start([d])} leading={DRILL_CATEGORIES[d.category].icon} title={d.title} subtitle={DRILL_CATEGORIES[d.category].label} trailing={`${d.minutes} min`} />)}
+            {routine.map((d) => <Row key={d.id} onClick={() => start([d])} leading={<ArtTile name={categoryGlyph(d.category)} />} title={d.title} subtitle={DRILL_CATEGORIES[d.category].label} trailing={`${d.minutes} min`} />)}
           </Group>
           <button onClick={() => start(routine)} className="btn-primary w-full mt-4">Start routine</button>
           {custom.length > 0 && (
             <>
               <Group title={`My routine · ${custom.reduce((a, d) => a + d.minutes, 0)} min`}>
-                {custom.map((d) => <Row key={d.id} onClick={() => start([d])} leading={DRILL_CATEGORIES[d.category].icon} title={d.title} trailing={`${d.minutes} min`} />)}
+                {custom.map((d) => <Row key={d.id} onClick={() => start([d])} leading={<ArtTile name={categoryGlyph(d.category)} />} title={d.title} trailing={`${d.minutes} min`} />)}
               </Group>
               <button onClick={() => start(custom)} className="btn-secondary w-full mt-4">Start my routine</button>
             </>
@@ -107,10 +108,10 @@ export function Practice() {
       {tab === 'games' && (
         <>
           <Group title="Daily challenge" footer={`Score ${daily.target}+ ${daily.game.unit} for a bonus.`}>
-            <Row to={`/practice/play/${daily.game.id}?daily=1`} title={daily.game.title} subtitle={daily.game.description} trailing={dailyDone ? <IconCheck className="text-sys-green" /> : undefined} chevron />
+            <Row to={`/practice/play/${daily.game.id}?daily=1`} leading={<ArtTile name={gameGlyph(daily.game.id)} tone="ink" />} title={daily.game.title} subtitle={daily.game.description} trailing={dailyDone ? <IconCheck className="text-sys-green" /> : undefined} chevron />
           </Group>
           <Group title="Games">
-            {GAMES.map((g) => <Row key={g.id} to={`/practice/play/${g.id}`} title={g.title} subtitle={g.description} trailing={s.challenges[g.id] ? `Best ${s.challenges[g.id].best}` : undefined} chevron />)}
+            {GAMES.map((g) => <Row key={g.id} to={`/practice/play/${g.id}`} leading={<ArtTile name={gameGlyph(g.id)} />} title={g.title} subtitle={g.description} trailing={s.challenges[g.id] ? `Best ${s.challenges[g.id].best}` : undefined} chevron />)}
           </Group>
         </>
       )}

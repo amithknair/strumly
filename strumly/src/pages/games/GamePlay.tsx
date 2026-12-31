@@ -11,6 +11,7 @@ import { blip, playMidi, strumChord, Metronome, now } from '../../lib/audio';
 import { shuffle } from '../../components/exercises/common';
 import { StrumPattern } from '../../components/StrumPattern';
 import { Confetti } from '../../components/ui';
+import { ArtTile, gameGlyph } from '../../components/Art';
 
 export function GamePlay() {
   const { id } = useParams();
@@ -36,7 +37,7 @@ export function GamePlay() {
     <div className="max-w-3xl mx-auto">
       <div className="flex items-center gap-3 mb-4">
         <Link to="/practice" className="w-9 h-9 rounded-full bg-fill flex items-center justify-center font-bold" aria-label="Back">✕</Link>
-        <div className="flex items-center gap-2"><span className="w-9 h-9 rounded-xl flex items-center justify-center text-xl text-white" style={{ background: game.color }}>{game.icon}</span><div><div className="font-bold leading-tight">{game.title}</div><div className="text-xs font-bold text-muted">Best {best} {game.unit}{dailyTarget !== null && ` · daily target ${dailyTarget}`}</div></div></div>
+        <div className="flex items-center gap-2"><ArtTile name={gameGlyph(game.id)} tone="ink" /><div><div className="font-bold leading-tight">{game.title}</div><div className="text-caption font-semibold text-muted">Best {best} {game.unit}{dailyTarget !== null && ` · daily target ${dailyTarget}`}</div></div></div>
       </div>
       {result === null ? (
         <div key={key}>
@@ -51,7 +52,7 @@ export function GamePlay() {
           {result > best && result > 0 && <Confetti />}
           <div className="text-6xl">{result >= best && result > 0 ? '🏆' : '🎮'}</div>
           <div className="label mt-2">{result > best ? 'New personal best!' : 'Round complete'}</div>
-          <div className="text-6xl font-bold" style={{ color: game.color }}>{result}</div>
+          <div className="text-6xl font-bold text-tint tabular-nums">{result}</div>
           <div className="font-bold text-muted">{game.unit}</div>
           {dailyTarget !== null && <div className={`chip mt-3 ${result >= dailyTarget ? 'bg-sys-green/15 text-sys-green' : 'bg-sys-red/15 text-sys-red'}`}>{result >= dailyTarget ? `Daily challenge complete! +${daily.bonusXp} XP bonus` : `Daily target ${dailyTarget} not reached`}</div>}
           <div className="flex gap-2 justify-center mt-6">
@@ -121,7 +122,7 @@ function ChordFlash({ onDone }: { onDone: (s: number) => void }) {
   return (
     <div className="card p-5">
       <Timer left={left} total={45} />
-      <div className="flex justify-between text-sm font-bold mb-2"><span>Score <span className="text-tint text-lg">{score}</span></span><span className="text-muted">🔥 streak {streak}</span></div>
+      <div className="flex justify-between text-footnote font-semibold mb-2"><span>Score <span className="text-tint text-lg">{score}</span></span><span className="text-muted">🔥 streak {streak}</span></div>
       <div className="flex justify-center text-ink my-2"><ChordDiagram chord={target} size={160} showName={false} hideFingers playable={false} /></div>
       <div className="grid grid-cols-2 gap-2">
         {options.map((o, i) => {
@@ -216,7 +217,7 @@ function RhythmHero({ onDone }: { onDone: (s: number) => void }) {
   const barStart = Math.max(0, Math.floor(slot / 8)) * 8;
   return (
     <div className="card p-5">
-      <div className="flex justify-between text-sm font-bold mb-3"><span>Stage {stage + 1}/4 · {bpm} BPM</span><span className="text-tint text-lg">{score}</span></div>
+      <div className="flex justify-between text-footnote font-semibold mb-3"><span>Stage {stage + 1}/4 · {bpm} BPM</span><span className="text-tint text-lg">{score}</span></div>
       <StrumPattern pattern={pattern} active={phase === 'play' && slot >= 0 ? slot % 8 : -1} hits={phase === 'play' ? hits.slice(barStart, barStart + 8) : undefined} />
       <div className="mt-5">
         {phase === 'ready' ? <button onClick={start} className="btn-primary w-full h-14 text-lg">▶ Stage {stage + 1} (1 bar count-in)</button> : (
@@ -265,10 +266,10 @@ function EarMaster({ onDone }: { onDone: (s: number) => void }) {
   };
   return (
     <div className="card p-5">
-      <div className="flex justify-between text-sm font-bold mb-3"><span>{'❤️'.repeat(lives)}{'🖤'.repeat(3 - lives)}</span><span className="text-tint text-lg">{score} correct</span></div>
+      <div className="flex justify-between text-footnote font-semibold mb-3"><span>{'❤️'.repeat(lives)}{'🖤'.repeat(3 - lives)}</span><span className="text-tint text-lg">{score} correct</span></div>
       <div className="text-center my-4">
         <button onClick={play} className="w-28 h-28 rounded-full bg-tint text-white text-4xl active:scale-95 transition">🔊</button>
-        <div className="text-sm font-bold text-muted mt-2">{q.kind === 'chord' ? 'What quality is this chord?' : 'What interval is this?'}</div>
+        <div className="text-footnote font-semibold text-muted mt-2">{q.kind === 'chord' ? 'What quality is this chord?' : 'What interval is this?'}</div>
       </div>
       <div className="grid grid-cols-2 gap-2">
         {q.options.map((o, i) => {
@@ -312,7 +313,7 @@ function ChordBuilderGame({ onDone }: { onDone: (s: number) => void }) {
         <button onClick={check} className="btn-primary flex-1">Check</button>
         <button onClick={() => { setTarget(pool[Math.floor(Math.random() * pool.length)]); setFrets(Array(6).fill(0)); setErrs(null); }} className="btn-ghost">Skip</button>
       </div>
-      <p className="text-center text-xs text-muted font-semibold mt-2">Open chords from your learned set. Tap above the nut to toggle open / muted.</p>
+      <p className="text-center text-caption text-muted mt-2">Open chords from your learned set. Tap above the nut to toggle open / muted.</p>
     </div>
   );
 }

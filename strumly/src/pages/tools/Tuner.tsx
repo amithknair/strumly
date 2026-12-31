@@ -93,7 +93,7 @@ export function Tuner() {
         <div className="label">Chromatic tuner</div>
         <div className="my-5">
           <div className={`text-7xl font-bold tabular-nums transition-colors ${smooth ? (inTune ? 'text-sys-green' : 'text-ink') : 'text-muted/40'}`}>{nearest !== null ? midiToName(nearest) : '–'}</div>
-          <div className="text-sm font-bold text-muted mt-1">{freq ? `${freq.toFixed(1)} Hz` : on ? 'Pluck a string…' : 'Tuner off'}</div>
+          <div className="text-footnote font-semibold text-muted mt-1">{freq ? `${freq.toFixed(1)} Hz` : on ? 'Pluck a string…' : 'Tuner off'}</div>
         </div>
         {/* needle */}
         <div className="relative h-20 mx-auto max-w-sm">
@@ -104,8 +104,8 @@ export function Tuner() {
           <div className="absolute inset-x-0 -bottom-1 flex justify-between text-[10px] font-bold text-muted px-2"><span>♭ flat</span><span className={inTune && smooth ? 'text-sys-green' : ''}>{smooth ? `${cents > 0 ? '+' : ''}${cents}¢` : ''}</span><span>sharp ♯</span></div>
         </div>
         {smooth && <div className={`mt-4 chip ${inTune ? 'bg-sys-green/15 text-sys-green' : cents < 0 ? 'bg-tint/15 text-tint' : 'bg-tint/15 text-tint'}`}>{inTune ? '✓ In tune' : cents < 0 ? '↑ Tighten – too flat' : '↓ Loosen – too sharp'}</div>}
-        {err && <p className="text-sm font-bold text-sys-red mt-3">{err}</p>}
-        <button onClick={on ? stop : start} className={`${on ? 'btn-ghost' : 'btn-primary'} w-full mt-5 h-12`}>{on ? '■ Stop tuner' : '🎤 Start tuner'}</button>
+        {err && <p className="text-footnote font-semibold text-sys-red mt-3">{err}</p>}
+        <button onClick={on ? stop : start} className={`${on ? 'btn-ghost' : 'btn-primary'} w-full mt-5 h-12`}>{on ? 'Stop tuner' : 'Start tuner'}</button>
       </div>
       <div className="card p-6">
         <div className="label mb-3">Reference tones · standard tuning</div>
@@ -117,7 +117,7 @@ export function Tuner() {
             </button>
           ))}
         </div>
-        <p className="text-xs text-muted font-semibold mt-3">Tap a string to hear its reference pitch. Thickest string (low E) on the left.</p>
+        <p className="text-caption text-muted mt-3">Tap a string to hear its reference pitch. Thickest string (low E) on the left.</p>
         <div className="mt-5 space-y-2 text-sm font-semibold text-ink/90">
           <div className="font-semibold">How to tune</div>
           <p>1. Pluck one string clearly and let it ring.</p>

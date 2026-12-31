@@ -16,7 +16,7 @@ export function shuffle<T>(arr: T[]): T[] {
 
 export function RoundHeader({ round, total, score }: { round: number; total: number; score?: number }) {
   return (
-    <div className="flex items-center justify-between text-sm font-bold text-muted mb-3">
+    <div className="flex items-center justify-between text-footnote font-semibold text-muted mb-3">
       <span>Round {Math.min(round + 1, total)} / {total}</span>
       {score !== undefined && <span className="text-sys-green">✓ {score}</span>}
     </div>
@@ -26,7 +26,7 @@ export function RoundHeader({ round, total, score }: { round: number; total: num
 export function Feedback({ state, children }: { state: 'ok' | 'bad' | null; children?: ReactNode }) {
   if (!state) return null;
   return (
-    <div className={`mt-4 rounded-xl p-3 font-bold animate-pop ${state === 'ok' ? 'bg-sys-green/15 text-sys-green' : 'bg-sys-red/15 text-sys-red'}`}>
+    <div className={`mt-4 rounded-xl p-3 font-semibold animate-pop ${state === 'ok' ? 'bg-sys-green/15 text-sys-green' : 'bg-sys-red/15 text-sys-red'}`}>
       {state === 'ok' ? '✓ Correct!' : '✗ Not quite.'} {children}
     </div>
   );
@@ -43,7 +43,7 @@ export function OptionGrid({ options, onPick, picked, answer, disabled }: { opti
           else cls = 'bg-fill text-muted';
         }
         return (
-          <button key={i} disabled={disabled || picked !== null} onClick={() => onPick(i)} className={`rounded-xl px-3 py-3 font-bold text-left transition active:scale-[0.98] ${cls}`}>
+          <button key={i} disabled={disabled || picked !== null} onClick={() => onPick(i)} className={`rounded-xl px-3 py-3 font-semibold text-left transition active:scale-[0.98] ${cls}`}>
             {o}
           </button>
         );

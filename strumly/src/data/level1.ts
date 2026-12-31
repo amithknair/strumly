@@ -21,6 +21,7 @@ export const level1: Level = {
           minutes: 5, xp: 20,
           skill: 'Name every part of the guitar and know what it does.',
           blocks: [
+            { type: 'art', art: 'anatomy', title: 'Parts of the guitar', text: 'Headstock and tuning pegs on the left, the neck with its frets in the middle, the body with the sound hole and bridge on the right.' },
             { type: 'text', title: 'The three big sections', text: 'Every guitar has a headstock (where the tuning pegs live), a neck (with the fretboard and frets) and a body (which makes the sound louder on an acoustic, or holds the pickups on an electric).' },
             { type: 'list', title: 'Parts to know', items: ['Tuning pegs (machine heads) – turn these to change the pitch of each string.', 'Nut – the small bar at the top of the neck that the strings rest on.', 'Frets – the metal strips across the neck. Pressing a string behind a fret changes its note.', 'Fret markers – dots at frets 3, 5, 7, 9, 12 to help you find your place.', 'Sound hole / pickups – where the sound comes from.', 'Bridge – anchors the strings to the body.'] },
             { type: 'tip', text: 'Fret 12 usually has two dots. The note at fret 12 is the same as the open string, one octave higher.' },
@@ -62,6 +63,7 @@ export const level1: Level = {
           blocks: [
             { type: 'text', title: 'From thick to thin', text: 'The thickest string (closest to the ceiling) is the 6th string, low E. Then A (5th), D (4th), G (3rd), B (2nd) and the thin high e (1st).' },
             { type: 'fretboard', title: 'The open strings', frets: [0, 3], highlight: [ { string: 6, fret: 0, label: 'E' }, { string: 5, fret: 0, label: 'A' }, { string: 4, fret: 0, label: 'D' }, { string: 3, fret: 0, label: 'G' }, { string: 2, fret: 0, label: 'B' }, { string: 1, fret: 0, label: 'e' } ] },
+            { type: 'art', art: 'strings', title: 'Thick to thin', text: 'Strings are numbered from the thinnest: the high e is string 1 and the low E is string 6.' },
             { type: 'callout', title: 'Memory hook', text: '"Eddie Ate Dynamite, Good Bye Eddie" – E A D G B E from thick to thin.' },
             { type: 'tip', text: 'Strings are numbered 1 to 6 from the thinnest. The thinnest string is string 1 even though it is closest to the floor.' },
           ],
@@ -122,6 +124,7 @@ export const level1: Level = {
           skill: 'Play single notes that ring clearly without buzzing.',
           blocks: [
             { type: 'text', title: 'Where to press', text: 'Press the string just behind the fret wire (towards the headstock side), not on top of it and not in the middle of the fret space. Use the fingertip and press only as hard as needed for a clean sound.' },
+            { type: 'art', art: 'fretting', title: 'Where the fingertip goes', text: 'Right behind the fret wire the string needs the least pressure and rings cleanly. In the middle of the space it buzzes.' },
             { type: 'text', title: 'Finger numbers', text: 'Guitar uses numbers for the fretting hand: 1 = index, 2 = middle, 3 = ring, 4 = pinky. Chord diagrams use these numbers.' },
             { type: 'fretboard', title: 'Try this: fret 1, 2, 3 on the high e string', frets: [0, 4], highlight: [ { string: 1, fret: 1, label: '1' }, { string: 1, fret: 2, label: '2' }, { string: 1, fret: 3, label: '3' } ] },
             { type: 'tip', text: 'Buzzing? Move closer to the fret wire. Muted? Arch your finger more so it does not touch the neighbouring string.' },

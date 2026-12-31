@@ -21,7 +21,7 @@ export function useTheme() {
       const dark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
       root.classList.toggle('dark', dark);
       // installed web app: the status bar takes its colour from theme-color, so follow the in-app theme
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#000000' : '#F2F2F7');
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#000000' : '#FFFFFF');
     };
     apply();
     const mq = window.matchMedia('(prefers-color-scheme: dark)');

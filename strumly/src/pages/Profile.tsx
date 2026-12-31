@@ -22,7 +22,7 @@ export function Profile() {
     <div>
       <PageHeader title="Profile" />
       <div className="card p-4 flex items-center gap-4">
-        <div className="w-14 h-14 rounded-full bg-tint text-white text-title2 font-semibold flex items-center justify-center">{p.name[0]?.toUpperCase()}</div>
+        <div className="w-14 h-14 rounded-full bg-ink text-bg text-title2 font-semibold flex items-center justify-center">{p.name[0]?.toUpperCase()}</div>
         <div className="flex-1 min-w-0">
           <input value={p.name} onChange={(e) => update({ name: e.target.value })} className="bg-transparent text-headline font-semibold outline-none w-full" maxLength={24} aria-label="Name" />
           <div className="text-footnote text-muted">Level {lvl.level} · {lvl.title} · {s.xp} XP</div>

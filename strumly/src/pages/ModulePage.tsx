@@ -3,6 +3,7 @@ import { findModule, isLessonUnlocked, isModuleUnlocked, moduleProgress } from '
 import { useStore } from '../lib/store';
 import { PageHeader, Group, Row } from '../components/ui';
 import { IconCheck, IconLock } from '../components/Icons';
+import { ArtTile, moduleGlyph } from '../components/Art';
 
 export function ModulePage() {
   const { id } = useParams();
@@ -19,7 +20,7 @@ export function ModulePage() {
 
   return (
     <div>
-      <PageHeader back={{ to: '/learn', label: 'Learn' }} title={m.title} subtitle={m.description} />
+      <PageHeader back={{ to: '/learn', label: 'Learn' }} title={m.title} subtitle={m.description} right={<ArtTile name={moduleGlyph(m.id, m.title)} size={48} className="mb-1" />} />
       <Group title="Lessons">
         {m.lessons.map((l, i) => {
           const done = !!lessons[l.id];

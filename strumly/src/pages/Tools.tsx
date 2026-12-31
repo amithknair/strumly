@@ -4,6 +4,7 @@ import { Tuner } from './tools/Tuner';
 import { MetronomeTool } from './tools/MetronomeTool';
 import { ChordLibrary } from './tools/ChordLibrary';
 import { FretboardExplorer } from './tools/FretboardExplorer';
+import { ArtTile, toolGlyph } from '../components/Art';
 
 const TOOLS = [
   { id: 'tuner', title: 'Tuner', desc: 'Tune with the microphone or reference tones.' },
@@ -19,12 +20,12 @@ export function Tools() {
     return (
       <div>
         <PageHeader title="Tools" />
-        <Group>{TOOLS.map((t) => <Row key={t.id} to={`/tools/${t.id}`} title={t.title} subtitle={t.desc} chevron />)}</Group>
+        <Group>{TOOLS.map((t) => <Row key={t.id} to={`/tools/${t.id}`} leading={<ArtTile name={toolGlyph(t.id)} size={40} />} title={t.title} subtitle={t.desc} chevron />)}</Group>
       </div>
     );
   return (
     <div>
-      <PageHeader back={{ to: '/tools', label: 'Tools' }} title={active.title} />
+      <PageHeader back={{ to: '/tools', label: 'Tools' }} title={active.title} right={<ArtTile name={toolGlyph(active.id)} size={44} className="mb-1" />} />
       {tool === 'tuner' && <Tuner />}
       {tool === 'metronome' && <MetronomeTool />}
       {tool === 'chords' && <ChordLibrary />}

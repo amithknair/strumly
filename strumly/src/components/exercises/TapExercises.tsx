@@ -162,8 +162,8 @@ function Result({ score, hits, onDone, onRetry }: { score: number; hits: Hit[]; 
   return (
     <div className="card p-5 text-center animate-pop">
       <div className="text-4xl font-bold" style={{ color: pct >= 80 ? 'rgb(var(--green))' : pct >= 50 ? 'rgb(var(--yellow))' : 'rgb(var(--red))' }}>{pct}%</div>
-      <div className="text-sm font-bold text-muted mt-1">timing accuracy</div>
-      <div className="flex justify-center gap-4 mt-3 text-sm font-bold">
+      <div className="text-footnote font-semibold text-muted mt-1">timing accuracy</div>
+      <div className="flex justify-center gap-4 mt-3 text-footnote font-semibold">
         <span className="text-sys-green">● {perfect} perfect</span>
         <span className="text-sys-yellow">● {good} good</span>
         <span className="text-sys-red">● {miss} missed</span>
