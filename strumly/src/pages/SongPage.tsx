@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { findSong, type Song } from '../data/songs';
 import { CHORDS } from '../data/chords';
 import { useStore, songMastery } from '../lib/store';
-import { chordTransitions, parseSheet, sheetChords, shapeIdFor, transposeChord, type SheetLine } from '../lib/chordsheet';
+import { chordTransitions, parseSheet, sheetChords, shapeIdFor, simplifyLines, transposeChord, type SheetLine } from '../lib/chordsheet';
 import { Metronome, strumChord } from '../lib/audio';
 import { createChordCapture, matchChord } from '../lib/listen';
 import type { Exercise } from '../lib/types';
@@ -13,8 +13,8 @@ import { ChordChart } from '../components/ChordChart';
 import { ChordDiagram } from '../components/ChordDiagram';
 import { ExerciseRunner } from '../components/exercises/ExerciseRunner';
 import { Heard, MicChip, MicHint, MicProvider, useMicFrames } from '../components/exercises/Mic';
-import { Group, Modal, PageHeader, ProgressBar, Ring, Row, Segmented } from '../components/ui';
-import { IconBack, IconClose, IconPlay, IconStop, IconCheck, IconPin, IconList } from '../components/Icons';
+import { Group, Modal, ProgressBar, Ring, Row, Segmented, Toggle } from '../components/ui';
+import { IconBack, IconClose, IconPlay, IconStop, IconCheck, IconPin, IconMore } from '../components/Icons';
 import { ArtTile, Glyph } from '../components/Art';
 
 type Mode = 'sheet' | 'practice' | 'play';
@@ -55,21 +55,28 @@ function MetaChips({ song, transpose = 0 }: { song: Song; transpose?: number }) 
 
 function SongDetail({ song, mode }: { song: Song; mode: Mode }) {
   const nav = useNavigate();
-  const { lines, chords, shapes } = useSheet(song);
+  const { lines } = useSheet(song);
   const progress = useStore((s) => s.songProgress[song.id]);
   const removeSong = useStore((s) => s.removeSong);
   const soundOn = useStore((s) => s.soundOn);
+  const level = useStore((s) => s.strumLevel);
   const [transpose, setTranspose] = useState(0);
   const [size, setSize] = useState(13);
   const [scroll, setScroll] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
-  const level = useStore((s) => s.strumLevel);
+  const [simple, setSimple] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [listsOpen, setListsOpen] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [chordOpen, setChordOpen] = useState<string | null>(null);
   const pinned = useStore((s) => s.pinnedSongs.includes(song.id));
   const togglePin = useStore((s) => s.togglePin);
   const songLists = useStore((s) => s.songLists);
   const inLists = Object.keys(songLists).filter((k) => songLists[k].includes(song.id));
   const mastery = songMastery(progress);
+
+  const viewLines = useMemo(() => (simple ? simplifyLines(lines) : lines), [lines, simple]);
+  const viewChords = useMemo(() => sheetChords(viewLines), [viewLines]);
+  const viewShapes = useMemo(() => Object.fromEntries(viewChords.map((c) => [c, shapeIdFor(c)])) as Record<string, string | null>, [viewChords]);
 
   // gentle auto-scroll for hands-free reading
   useEffect(() => {
@@ -79,76 +86,97 @@ function SongDetail({ song, mode }: { song: Song; mode: Mode }) {
   }, [scroll]);
 
   const hear = (chord: string) => { const sid = shapeIdFor(chord); if (sid && soundOn) strumChord(CHORDS[sid]); };
+  const openShape = chordOpen ? shapeIdFor(chordOpen) : null;
 
   return (
-    <div>
-      <PageHeader back={{ to: '/songs', label: 'Songs' }} title={song.title} subtitle={`${song.artist}${song.year ? ` · ${song.year}` : ''}`} right={<Ring value={mastery} size={48} stroke={4} color={mastery >= 1 ? 'rgb(var(--green))' : 'rgb(var(--tint))'}><span className="text-caption font-semibold tabular-nums">{Math.round(mastery * 100)}%</span></Ring>} />
-      <div className="flex items-start justify-between gap-3">
-        <MetaChips song={song} transpose={transpose} />
-        <div className="flex gap-1.5 shrink-0">
-          <LevelSelect />
-          <button onClick={() => togglePin(song.id)} aria-pressed={pinned} className={`w-9 h-9 rounded-full flex items-center justify-center transition ${pinned ? 'bg-tint text-white' : 'bg-fill text-muted'}`} aria-label={pinned ? 'Unpin song' : 'Pin song'}><IconPin /></button>
-          <button onClick={() => setListsOpen(true)} className={`w-9 h-9 rounded-full flex items-center justify-center transition ${inLists.length ? 'bg-ink text-bg' : 'bg-fill text-muted'}`} aria-label="Add to a list"><IconList /></button>
+    <div className="pb-20">
+      {/* navigation bar */}
+      <div className="sticky-top z-20 bg-bg/90 backdrop-blur-xl -mx-4 px-2 h-12 flex items-center justify-between">
+        <Link to="/songs" className="w-10 h-10 flex items-center justify-center text-ink active:opacity-60" aria-label="Back to songs"><IconBack size={22} /></Link>
+        <div className="flex items-center">
+          <button onClick={() => togglePin(song.id)} aria-pressed={pinned} className={`w-10 h-10 flex items-center justify-center active:opacity-60 ${pinned ? 'text-tint' : 'text-ink'}`} aria-label={pinned ? 'Unpin song' : 'Pin song'}><IconPin size={20} /></button>
+          <button onClick={() => setMenuOpen(true)} className="w-10 h-10 flex items-center justify-center text-ink active:opacity-60" aria-label="More"><IconMore /></button>
         </div>
       </div>
-      {inLists.length > 0 && <div className="flex flex-wrap gap-1.5 mt-2">{inLists.map((l) => <span key={l} className="chip bg-ink text-bg">{l}</span>)}</div>}
-      {song.origin && <p className="text-subhead text-muted mt-3">{song.origin}</p>}
-      <ListsSheet open={listsOpen} onClose={() => setListsOpen(false)} songId={song.id} />
 
-      {/* chords used */}
-      <div className="mt-4 -mx-4 px-4 flex gap-3 overflow-x-auto pb-1 [scrollbar-width:none]">
-        {chords.map((c) => {
-          const name = transposeChord(c, transpose);
-          const sid = shapeIdFor(name);
-          return sid ? (
-            <button key={c} onClick={() => hear(name)} className="card p-2 shrink-0 text-ink active:opacity-70" aria-label={`Hear ${name}`}><ChordDiagram chord={sid} size={84} playable={false} /></button>
-          ) : (
-            <div key={c} className="card px-3 shrink-0 flex items-center text-subhead font-semibold text-tint">{name}</div>
-          );
-        })}
+      {/* title block */}
+      <h1 className="h1 mt-3">{song.title}</h1>
+      <div className="mt-2 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 min-w-0 text-body"><ArtTile name={song.custom ? 'pen' : 'notes'} size={26} glyph={14} /><span className="truncate">{song.artist}{song.year ? ` · ${song.year}` : ''}</span></div>
+        <div className="flex items-center gap-1.5 text-footnote text-muted shrink-0 tabular-nums"><Ring value={mastery} size={20} stroke={3} color={mastery >= 1 ? 'rgb(var(--green))' : 'rgb(var(--tint))'} />{Math.round(mastery * 100)}%</div>
       </div>
-      <p className="text-caption text-muted mt-1">Tap a chord to hear it.</p>
+      <p className="mt-1.5 text-footnote text-muted">Key {transposeChord(song.key, transpose)} · {song.bpm} BPM · {song.timeSig}{song.capo ? ` · Capo ${song.capo}` : ''} · {DIFF[song.difficulty]}{inLists.length ? ` · ${inLists.join(', ')}` : ''}</p>
 
-      <Link to={`/songs/${song.id}/play`} className="btn-primary w-full mt-4"><IconPlay /> Play along</Link>
-      <div className="mt-3"><Segmented value={mode} onChange={(m) => nav(m === 'sheet' ? `/songs/${song.id}` : `/songs/${song.id}/${m}`, { replace: true })} options={[{ value: 'sheet', label: 'Sheet' }, { value: 'practice', label: 'Practice' }]} /></div>
+      {/* chords in the song */}
+      <div className="card mt-5 p-4">
+        <div className="w-52 mx-auto"><Segmented value={simple ? 'simple' : 'original'} onChange={(v) => setSimple(v === 'simple')} options={[{ value: 'simple', label: 'Simplified' }, { value: 'original', label: 'Original' }]} /></div>
+        <div className="mt-4 flex flex-wrap justify-center gap-y-2.5">
+          {viewChords.map((c, i) => {
+            const name = transposeChord(c, transpose);
+            return <button key={c} onClick={() => setChordOpen(name)} className={`px-3 text-body font-medium leading-5 active:opacity-60 ${i > 0 ? 'border-l border-ink/15' : ''}`}>{name}</button>;
+          })}
+        </div>
+      </div>
 
-      {mode === 'sheet' && (
+      {/* level and scrolling */}
+      <div className="mt-4 flex items-center justify-between">
+        <LevelSelect />
+        <label className="flex items-center gap-2.5"><span className="label">Auto-scroll</span><Toggle on={scroll} onChange={setScroll} /></label>
+      </div>
+
+      {mode === 'practice' ? (
+        <SongPractice song={song} lines={viewLines} chords={viewChords} shapes={viewShapes} />
+      ) : (
         <>
-          <div className="card mt-4 p-2 flex items-center justify-between gap-2 text-subhead">
-            <div className="flex items-center gap-1">
-              <button onClick={() => setTranspose((t) => t - 1)} className="w-9 h-9 rounded-[10px] bg-fill font-semibold" aria-label="Transpose down">−</button>
-              <span className="w-[4.5rem] text-center text-footnote text-muted tabular-nums">{transpose === 0 ? 'Original' : `${transpose > 0 ? '+' : ''}${transpose} · ${transposeChord(song.key, transpose)}`}</span>
-              <button onClick={() => setTranspose((t) => t + 1)} className="w-9 h-9 rounded-[10px] bg-fill font-semibold" aria-label="Transpose up">+</button>
-            </div>
-            <div className="flex items-center gap-1">
-              <button onClick={() => setSize((v) => Math.max(10, v - 1))} className="w-9 h-9 rounded-[10px] bg-fill text-footnote font-semibold" aria-label="Smaller text">A</button>
-              <button onClick={() => setSize((v) => Math.min(20, v + 1))} className="w-9 h-9 rounded-[10px] bg-fill text-body font-semibold" aria-label="Larger text">A</button>
-            </div>
-            <button onClick={() => setScroll((v) => !v)} className={`btn-sm whitespace-nowrap ${scroll ? 'bg-tint text-white' : 'bg-fill text-ink'}`}>{scroll ? 'Scrolling' : 'Auto-scroll'}</button>
-          </div>
-          <div className="card mt-3 p-4 text-ink">
-            {level !== 'beginner' ? (
-              <>
-                <ScoreSheet lines={lines} strum={song.strum} timeSig={song.timeSig} level={level} transpose={transpose} lyricSize={Math.max(10, size - 1)} />
-              </>
-            ) : <ChordChart lines={lines} strum={levelPattern('beginner', song.strum, song.timeSig)} timeSig={song.timeSig} transpose={transpose} lyricSize={Math.max(10, size - 1)} onChord={hear} />}
+          <div className="mt-6 text-ink">
+            {level !== 'beginner'
+              ? <ScoreSheet lines={viewLines} strum={song.strum} timeSig={song.timeSig} level={level} transpose={transpose} lyricSize={Math.max(10, size - 1)} />
+              : <ChordChart lines={viewLines} strum={levelPattern('beginner', song.strum, song.timeSig)} timeSig={song.timeSig} transpose={transpose} lyricSize={Math.max(10, size - 1)} onChord={hear} />}
           </div>
           {song.tips.length > 0 && (
-            <Group title="How to play it">
+            <Group title="How to play it" className="mt-8">
               {song.tips.map((t, i) => <div key={i} className="row text-subhead"><span className="w-6 h-6 rounded-full bg-fill text-caption font-semibold flex items-center justify-center shrink-0 text-muted">{i + 1}</span><span>{t}</span></div>)}
             </Group>
           )}
-          {song.custom && (
-            <div className="mt-6 text-center"><button onClick={() => setConfirmDelete(true)} className="text-footnote text-sys-red">Remove this song</button></div>
-          )}
-          <Modal open={confirmDelete} onClose={() => setConfirmDelete(false)} title="Remove song?">
-            <p className="text-subhead text-muted">The chord sheet and your progress on it are deleted from this device.</p>
-            <div className="flex flex-col gap-2 mt-5"><button onClick={() => { removeSong(song.id); nav('/songs', { replace: true }); }} className="btn bg-sys-red text-white w-full">Remove</button><button onClick={() => setConfirmDelete(false)} className="btn-ghost w-full">Cancel</button></div>
-          </Modal>
         </>
       )}
 
-      {mode === 'practice' && <SongPractice song={song} lines={lines} chords={chords} shapes={shapes} />}
+      {/* actions, pinned above the tab bar */}
+      <div className="fixed inset-x-0 z-30 bottom-[calc(49px+env(safe-area-inset-bottom))] pointer-events-none">
+        <div className="max-w-[640px] mx-auto px-4 pt-6 pb-3 flex gap-2 pointer-events-auto bg-gradient-to-t from-bg via-bg/90 to-transparent">
+          <button onClick={() => nav(mode === 'practice' ? `/songs/${song.id}` : `/songs/${song.id}/practice`, { replace: true })} className="btn bg-surface text-ink flex-1 shadow-[0_6px_20px_rgba(0,0,0,0.12),inset_0_0_0_1px_rgb(var(--separator)/0.10)]">{mode === 'practice' ? 'Sheet' : 'Practice'}</button>
+          <Link to={`/songs/${song.id}/play`} className="btn-primary flex-[1.4] shadow-[0_6px_20px_rgba(0,0,0,0.18)]"><IconPlay /> Play along</Link>
+        </div>
+      </div>
+
+      {/* chord detail */}
+      <Modal open={chordOpen !== null} onClose={() => setChordOpen(null)} title={chordOpen ?? ''}>
+        {chordOpen && (
+          <div className="text-center text-ink">
+            {openShape ? <ChordDiagram chord={openShape} size={190} playable={false} /> : <p className="text-subhead text-muted py-6">No diagram for this chord yet. Switch to Simplified for a shape you know.</p>}
+            {openShape && <p className="text-subhead text-muted mt-1">{CHORDS[openShape].name}{CHORDS[openShape].tip ? ` · ${CHORDS[openShape].tip}` : ''}</p>}
+            <div className="flex gap-2 mt-4">
+              {openShape && <button onClick={() => hear(chordOpen)} className="btn-secondary flex-1">Hear it</button>}
+              {openShape && <Link to={`/tools/chords?c=${openShape}`} className="btn-ghost flex-1">Learn the shape</Link>}
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* more menu */}
+      <Modal open={menuOpen} onClose={() => setMenuOpen(false)} title="Options">
+        <div className="card overflow-hidden">
+          <div className="row justify-between"><span>Transpose</span><div className="flex items-center gap-1"><button onClick={() => setTranspose((t) => t - 1)} className="w-8 h-8 rounded-[9px] bg-fill font-semibold" aria-label="Transpose down">−</button><span className="w-[5.5rem] text-center text-footnote text-muted tabular-nums">{transpose === 0 ? 'Original' : `${transpose > 0 ? '+' : ''}${transpose} · ${transposeChord(song.key, transpose)}`}</span><button onClick={() => setTranspose((t) => t + 1)} className="w-8 h-8 rounded-[9px] bg-fill font-semibold" aria-label="Transpose up">+</button></div></div>
+          <div className="row justify-between"><span>Lyric size</span><div className="flex items-center gap-1"><button onClick={() => setSize((v) => Math.max(10, v - 1))} className="w-8 h-8 rounded-[9px] bg-fill text-footnote font-semibold" aria-label="Smaller text">A</button><span className="w-8 text-center text-footnote text-muted tabular-nums">{size}</span><button onClick={() => setSize((v) => Math.min(20, v + 1))} className="w-8 h-8 rounded-[9px] bg-fill text-body font-semibold" aria-label="Larger text">A</button></div></div>
+          <Row onClick={() => { setMenuOpen(false); setListsOpen(true); }} title="Lists" subtitle={inLists.length ? inLists.join(', ') : 'Group this song under your own labels'} chevron />
+          {song.custom && <Row onClick={() => { setMenuOpen(false); setConfirmDelete(true); }} title={<span className="text-sys-red">Remove this song</span>} />}
+        </div>
+      </Modal>
+      <ListsSheet open={listsOpen} onClose={() => setListsOpen(false)} songId={song.id} />
+      <Modal open={confirmDelete} onClose={() => setConfirmDelete(false)} title="Remove song?">
+        <p className="text-subhead text-muted">The chord sheet and your progress on it are deleted from this device.</p>
+        <div className="flex flex-col gap-2 mt-5"><button onClick={() => { removeSong(song.id); nav('/songs', { replace: true }); }} className="btn bg-sys-red text-white w-full">Remove</button><button onClick={() => setConfirmDelete(false)} className="btn-ghost w-full">Cancel</button></div>
+      </Modal>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { CHORD_LIST, type ChordShape } from '../../data/chords';
+import { useSearchParams } from 'react-router-dom';
+import { CHORDS, CHORD_LIST, type ChordShape } from '../../data/chords';
 import { ChordDiagram } from '../../components/ChordDiagram';
 import { useStore } from '../../lib/store';
 import { strumChord } from '../../lib/audio';
@@ -14,7 +15,8 @@ export function ChordLibrary() {
   const [q, setQ] = useState('');
   const [quality, setQuality] = useState<ChordShape['quality'] | 'all'>('all');
   const [onlyLearned, setOnlyLearned] = useState(false);
-  const [open, setOpen] = useState<ChordShape | null>(null);
+  const [params] = useSearchParams();
+  const [open, setOpen] = useState<ChordShape | null>(() => { const c = params.get('c'); return c && CHORDS[c] ? CHORDS[c] : null; });
   const learned = useStore((s) => s.chordsLearned);
   const markToolUsed = useStore((s) => s.markToolUsed);
   const list = useMemo(() => CHORD_LIST.filter((c) => (quality === 'all' || c.quality === quality) && (!onlyLearned || learned.includes(c.id)) && (c.id + ' ' + c.name).toLowerCase().includes(q.toLowerCase())).sort((a, b) => a.difficulty - b.difficulty), [q, quality, onlyLearned, learned]);

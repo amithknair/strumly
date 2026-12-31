@@ -140,7 +140,7 @@ export function ScoreSheet({ lines, strum, timeSig, level = 'intermediate', tran
     <div className="space-y-4">
       {systems.map((sys, si) => (
         <div key={si}>
-          {sys.label && <div className="label mb-1">{sys.label}</div>}
+          {sys.label && <SectionPill>{sys.label}</SectionPill>}
           <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto block" role="img" aria-label={sys.bars.map((b) => b.bar.chord ?? '').join(', ')}>
             {STRING_LABELS.map((name, i) => <text key={name} x={LABEL_W - 6} y={Y_TOP + i * GAP + 3.5} textAnchor="end" fontSize={9.5} fontWeight={700} fill="currentColor" opacity={0.7}>{name}</text>)}
             {STRING_LABELS.map((_, i) => <line key={i} x1={LABEL_W} x2={W} y1={Y_TOP + i * GAP} y2={Y_TOP + i * GAP} stroke="currentColor" strokeOpacity={0.3} strokeWidth={0.8} />)}
@@ -162,9 +162,9 @@ export function ScoreSheet({ lines, strum, timeSig, level = 'intermediate', tran
                   {changed && frets && STRING_LABELS.map((_, row) => {
                     const f = frets[5 - row];
                     if (f < 0) return null;
-                    return <text key={row} x={fx} y={Y_TOP + row * GAP + 3.5} textAnchor="middle" fontSize={10} fontWeight={700} fill="currentColor" style={{ paintOrder: 'stroke' }} stroke="rgb(var(--surface))" strokeWidth={4}>{f}</text>;
+                    return <text key={row} x={fx} y={Y_TOP + row * GAP + 3.5} textAnchor="middle" fontSize={10} fontWeight={700} fill="currentColor" style={{ paintOrder: 'stroke' }} stroke="rgb(var(--bg))" strokeWidth={4}>{f}</text>;
                   })}
-                  {changed && !frets && chord && <text x={fx} y={Y_TOP + GAP * 2.5 + 3.5} textAnchor="middle" fontSize={9} fontWeight={700} fill="currentColor" style={{ paintOrder: 'stroke' }} stroke="rgb(var(--surface))" strokeWidth={4}>{chord}</text>}
+                  {changed && !frets && chord && <text x={fx} y={Y_TOP + GAP * 2.5 + 3.5} textAnchor="middle" fontSize={9} fontWeight={700} fill="currentColor" style={{ paintOrder: 'stroke' }} stroke="rgb(var(--bg))" strokeWidth={4}>{chord}</text>}
                   {/* stroke direction above */}
                   {strokes.map((s, k) => s.kind === '-' ? null : (
                     <g key={k}>
@@ -208,4 +208,9 @@ export function LevelSelect({ className = '' }: { className?: string }) {
       <IconChevron size={12} className="pointer-events-none absolute right-2.5 rotate-90 text-muted" />
     </label>
   );
+}
+
+/** Small grey pill used for Verse / Chorus labels. */
+export function SectionPill({ children }: { children: string }) {
+  return <div className="mb-2"><span className="inline-block rounded-md bg-fill px-2 py-0.5 text-caption font-semibold uppercase tracking-wider text-muted">{children}</span></div>;
 }

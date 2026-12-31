@@ -186,3 +186,14 @@ export function detectKey(chords: string[]): string | null {
 export function sheetToText(lines: SheetLine[]): string {
   return lines.map((l) => l.kind === 'section' ? `[${l.label}]` : l.kind === 'comment' ? `(${l.text})` : l.kind === 'blank' ? '' : l.tokens.map((t) => (t.chord ? `[${t.chord}]` : '') + t.text).join('')).join('\n');
 }
+
+/** Simplified chord: root plus minor only. D/A → D, G7 → G, Esus4 → E, Am7 → Am, Bdim → Bm. */
+export function simplifyChord(name: string): string {
+  const p = splitChord(name);
+  if (!p) return name;
+  const minor = /^(m(?!aj)|min|dim|°)/.test(p.rest);
+  return p.root + (minor ? 'm' : '');
+}
+export function simplifyLines(lines: SheetLine[]): SheetLine[] {
+  return lines.map((l) => (l.kind === 'line' ? { ...l, tokens: l.tokens.map((t) => (t.chord ? { ...t, chord: simplifyChord(t.chord) } : t)) } : l));
+}

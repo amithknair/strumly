@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { SheetLine } from '../lib/chordsheet';
 import { transposeChord } from '../lib/chordsheet';
-import { buildBars, parseStrokes } from './ScoreSheet';
+import { buildBars, parseStrokes, SectionPill } from './ScoreSheet';
 
 const PER_ROW = 4;
 
@@ -24,15 +24,15 @@ export function ChordChart({ lines, strum, timeSig, transpose = 0, activeBar = -
   });
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-7">
       {sections.map((sec, si) => (
         <div key={si}>
-          {sec.label && <div className="bg-ink text-bg text-caption font-bold uppercase tracking-wider text-center rounded-md py-1 mb-3">{sec.label}</div>}
-          <div className="space-y-3">
+          {sec.label && <SectionPill>{sec.label}</SectionPill>}
+          <div className="space-y-4">
             {sec.rows.map((row, ri) => (
               <div key={ri} className="grid" style={{ gridTemplateColumns: `repeat(${PER_ROW}, minmax(0, 1fr))` }}>
                 {row.map((b, bi) => (
-                  <div key={b.index} className={`min-w-0 border-l-2 border-ink/80 pl-1.5 ${bi === row.length - 1 ? 'border-r-2' : ''} ${b.index === activeBar ? 'bg-tint/10 rounded-sm' : ''}`}>
+                  <div key={b.index} className={`min-w-0 border-l border-ink/30 pl-2 ${bi === row.length - 1 ? 'border-r' : ''} ${b.index === activeBar ? 'bg-tint/10 rounded-sm' : ''}`}>
                     <button onClick={() => b.chord && onChord?.(b.chord)} className={`block w-full text-left font-bold tracking-tight leading-none truncate ${b.chord ? 'text-ink' : 'text-muted'}`} style={{ fontSize: 22 }}>{b.chord ?? '%'}</button>
                     {b.lyric && <div className="text-muted leading-tight mt-1 break-words pr-1" style={{ fontSize: lyricSize }}>{b.lyric}</div>}
                   </div>

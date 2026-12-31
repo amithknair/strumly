@@ -58,7 +58,7 @@ export function Row({ to, onClick, leading, title, subtitle, trailing, chevron, 
 export function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
   return (
     <button role="switch" aria-checked={on} onClick={() => onChange(!on)} className={`relative w-[51px] h-[31px] rounded-full transition-colors ${on ? 'bg-tint' : 'bg-fill2'}`}>
-      <span className={`absolute top-[2px] w-[27px] h-[27px] rounded-full bg-white shadow-[0_3px_8px_rgba(0,0,0,0.15)] transition-transform ${on ? 'translate-x-[22px]' : 'translate-x-[2px]'}`} />
+      <span className={`absolute left-0 top-[2px] w-[27px] h-[27px] rounded-full bg-white shadow-[0_3px_8px_rgba(0,0,0,0.15)] transition-transform ${on ? 'translate-x-[22px]' : 'translate-x-[2px]'}`} />
     </button>
   );
 }
