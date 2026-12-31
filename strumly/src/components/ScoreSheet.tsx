@@ -1,4 +1,6 @@
 import { useMemo } from 'react';
+import { useStore } from '../lib/store';
+import { IconChevron } from './Icons';
 import type { SheetLine } from '../lib/chordsheet';
 import { shapeIdFor, transposeChord } from '../lib/chordsheet';
 import { CHORDS } from '../data/chords';
@@ -99,7 +101,7 @@ function Note({ x, ev }: { x: number; ev: RhythmEvent }) {
  * written once at the start of the bar; the rhythm of the strums is written below the staff as
  * notes (stems, beams, dots), with the stroke direction above and the beat count underneath.
  */
-export function ScoreSheet({ lines, strum, timeSig, level = 'intermediate', transpose = 0, barsPerChord = 1, activeBar = -1, lyricSize = 11 }: { lines: SheetLine[]; strum: string; timeSig: string; level?: StrumLevel; transpose?: number; barsPerChord?: number; activeBar?: number; lyricSize?: number }) {
+export function ScoreSheet({ lines, strum, timeSig, level = 'intermediate', transpose = 0, barsPerChord = 1, activeBar = -1, activeSlot = -1, lyricSize = 11, showLyrics = true, legend = true }: { lines: SheetLine[]; strum: string; timeSig: string; level?: StrumLevel; transpose?: number; barsPerChord?: number; activeBar?: number; activeSlot?: number; lyricSize?: number; showLyrics?: boolean; legend?: boolean }) {
   const bars = useMemo(() => buildBars(lines, barsPerChord), [lines, barsPerChord]);
   const strokes = useMemo(() => parseStrokes(levelPattern(level, strum, timeSig)), [level, strum, timeSig]);
   const { events, leadRest } = useMemo(() => rhythm(strokes), [strokes]);
@@ -152,7 +154,8 @@ export function ScoreSheet({ lines, strum, timeSig, level = 'intermediate', tran
               const fx = x0 + slotX(0);
               return (
                 <g key={index}>
-                  {active && <rect x={x0} y={2} width={barW} height={H - 4} rx={4} fill="rgb(var(--tint))" fillOpacity={0.08} />}
+                  {active && <rect x={x0} y={2} width={barW} height={H - 4} rx={4} fill="rgb(var(--tint))" fillOpacity={0.06} />}
+                  {active && activeSlot >= 0 && activeSlot < n && <rect x={x0 + SLOT * activeSlot} y={2} width={SLOT} height={H - 4} rx={4} fill="rgb(var(--tint))" fillOpacity={0.18} />}
                   <line x1={x0} x2={x0} y1={Y_TOP} y2={Y_BOTTOM} stroke="currentColor" strokeWidth={bi === 0 ? 1.6 : 1} />
                   {changed && chord && <text x={x0 + 2} y={10} fontSize={11} fontWeight={700} fill="rgb(var(--tint))">{chord}</text>}
                   {/* the chord voicing, written once where the chord changes */}
@@ -180,14 +183,29 @@ export function ScoreSheet({ lines, strum, timeSig, level = 'intermediate', tran
             })}
             <line x1={W - 0.8} x2={W - 0.8} y1={Y_TOP} y2={Y_BOTTOM} stroke="currentColor" strokeWidth={sys.bars.length === PER_LINE ? 1.6 : 0.8} strokeOpacity={sys.bars.length === PER_LINE ? 1 : 0.4} />
           </svg>
-          <div className="grid gap-x-2 pr-1" style={{ gridTemplateColumns: `repeat(${PER_LINE}, minmax(0, 1fr))`, paddingLeft: `${(LABEL_W / W) * 100}%` }}>
+          {showLyrics && <div className="grid gap-x-2 pr-1" style={{ gridTemplateColumns: `repeat(${PER_LINE}, minmax(0, 1fr))`, paddingLeft: `${(LABEL_W / W) * 100}%` }}>
             {sys.bars.map(({ bar, index }) => <div key={index} className={`leading-tight break-words ${index === activeBar ? 'text-ink font-semibold' : 'text-muted'}`} style={{ fontSize: lyricSize }}>{bar.lyric}</div>)}
-          </div>
+          </div>}
         </div>
       ))}
-      <div className="flex flex-wrap gap-x-4 gap-y-1 text-caption text-muted pt-1">
+      {legend && <div className="flex flex-wrap gap-x-4 gap-y-1 text-caption text-muted pt-1">
         <span><b className="text-ink">↓</b> down</span><span><b className="text-ink">↑</b> up</span>{hasMute && <span><b className="text-ink">×</b> muted strum</span>}{hasAccent && <span><b className="text-tint">&gt;</b> accent</span>}{hasQuarter && <span><b className="text-ink">♩</b> one beat</span>}{hasEighth && <span><b className="text-ink">♪</b> half a beat</span>}
-      </div>
+      </div>}
     </div>
+  );
+}
+
+/** Compact dropdown for the sheet level; the choice is remembered across songs. */
+export function LevelSelect({ className = '' }: { className?: string }) {
+  const level = useStore((s) => s.strumLevel);
+  const setLevel = useStore((s) => s.setStrumLevel);
+  return (
+    <label className={`relative inline-flex items-center h-9 rounded-full bg-fill pl-3 pr-7 text-footnote font-semibold text-ink ${className}`}>
+      <select value={level} onChange={(e) => setLevel(e.target.value as StrumLevel)} aria-label="Sheet level" className="absolute inset-0 w-full h-full opacity-0 appearance-none">
+        {(['beginner', 'intermediate', 'expert'] as StrumLevel[]).map((l) => <option key={l} value={l}>{LEVEL_LABEL[l]}</option>)}
+      </select>
+      <span className="pointer-events-none">{LEVEL_LABEL[level]}</span>
+      <IconChevron size={12} className="pointer-events-none absolute right-2.5 rotate-90 text-muted" />
+    </label>
   );
 }

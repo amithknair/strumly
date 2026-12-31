@@ -34,12 +34,14 @@ export interface StrumlyState {
   songProgress: Record<string, SongProgress>;
   recentSongs: string[];              // most recent first
   pinnedSongs: string[];              // songs being worked on right now
+  strumLevel: 'beginner' | 'intermediate' | 'expert'; // how song sheets are written
   songLists: Record<string, string[]>; // label -> song ids, e.g. 'Party surprise'
 
   // actions
   setProfile: (p: Profile) => void;
   finishOnboarding: (startLevel: number, placementDone: boolean) => void;
   setTheme: (t: Theme) => void;
+  setStrumLevel: (l: 'beginner' | 'intermediate' | 'expert') => void;
   setSound: (b: boolean) => void;
   setMic: (b: boolean) => void;
   completeLesson: (lessonId: string, score: number, xp: number, minutes: number, label: string) => void;
@@ -81,6 +83,7 @@ const initialProgress = {
   songProgress: {},
   recentSongs: [],
   pinnedSongs: [],
+  strumLevel: 'beginner' as const,
   songLists: {},
 };
 
@@ -175,6 +178,7 @@ export const useStore = create<StrumlyState>()(
         setProfile: (p) => set({ profile: p }),
         finishOnboarding: (startLevel, placementDone) => set({ onboarded: true, startLevel, placementDone }),
         setTheme: (theme) => set({ theme }),
+        setStrumLevel: (strumLevel) => set({ strumLevel }),
         setSound: (soundOn) => set({ soundOn }),
         setMic: (micOn) => set({ micOn }),
 

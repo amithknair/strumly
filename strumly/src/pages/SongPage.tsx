@@ -5,14 +5,12 @@ import { CHORDS } from '../data/chords';
 import { useStore, songMastery } from '../lib/store';
 import { chordTransitions, parseSheet, sheetChords, shapeIdFor, transposeChord, type SheetLine } from '../lib/chordsheet';
 import { Metronome, strumChord } from '../lib/audio';
-import { parseStrum } from '../lib/music';
 import { createChordCapture, matchChord } from '../lib/listen';
 import type { Exercise } from '../lib/types';
 import { ChordSheet } from '../components/ChordSheet';
-import { ScoreSheet, LEVEL_LABEL, LEVEL_HINT, levelPattern, type StrumLevel } from '../components/ScoreSheet';
+import { ScoreSheet, LevelSelect, levelPattern, parseStrokes } from '../components/ScoreSheet';
 import { ChordChart } from '../components/ChordChart';
 import { ChordDiagram } from '../components/ChordDiagram';
-import { StrumPattern } from '../components/StrumPattern';
 import { ExerciseRunner } from '../components/exercises/ExerciseRunner';
 import { Heard, MicChip, MicHint, MicProvider, useMicFrames } from '../components/exercises/Mic';
 import { Group, Modal, PageHeader, ProgressBar, Ring, Row, Segmented } from '../components/ui';
@@ -65,7 +63,7 @@ function SongDetail({ song, mode }: { song: Song; mode: Mode }) {
   const [size, setSize] = useState(13);
   const [scroll, setScroll] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [level, setLevel] = useState<StrumLevel>('beginner');
+  const level = useStore((s) => s.strumLevel);
   const [listsOpen, setListsOpen] = useState(false);
   const pinned = useStore((s) => s.pinnedSongs.includes(song.id));
   const togglePin = useStore((s) => s.togglePin);
@@ -88,6 +86,7 @@ function SongDetail({ song, mode }: { song: Song; mode: Mode }) {
       <div className="flex items-start justify-between gap-3">
         <MetaChips song={song} transpose={transpose} />
         <div className="flex gap-1.5 shrink-0">
+          <LevelSelect />
           <button onClick={() => togglePin(song.id)} aria-pressed={pinned} className={`w-9 h-9 rounded-full flex items-center justify-center transition ${pinned ? 'bg-tint text-white' : 'bg-fill text-muted'}`} aria-label={pinned ? 'Unpin song' : 'Pin song'}><IconPin /></button>
           <button onClick={() => setListsOpen(true)} className={`w-9 h-9 rounded-full flex items-center justify-center transition ${inLists.length ? 'bg-ink text-bg' : 'bg-fill text-muted'}`} aria-label="Add to a list"><IconList /></button>
         </div>
@@ -110,16 +109,12 @@ function SongDetail({ song, mode }: { song: Song; mode: Mode }) {
       </div>
       <p className="text-caption text-muted mt-1">Tap a chord to hear it.</p>
 
-      <div className="mt-4"><Segmented value={mode} onChange={(m) => nav(m === 'sheet' ? `/songs/${song.id}` : `/songs/${song.id}/${m}`, { replace: true })} options={[{ value: 'sheet', label: 'Sheet' }, { value: 'practice', label: 'Practice' }, { value: 'play', label: 'Play along' }]} /></div>
+      <Link to={`/songs/${song.id}/play`} className="btn-primary w-full mt-4"><IconPlay /> Play along</Link>
+      <div className="mt-3"><Segmented value={mode} onChange={(m) => nav(m === 'sheet' ? `/songs/${song.id}` : `/songs/${song.id}/${m}`, { replace: true })} options={[{ value: 'sheet', label: 'Sheet' }, { value: 'practice', label: 'Practice' }]} /></div>
 
       {mode === 'sheet' && (
         <>
-          <div className="card mt-4 p-3">
-            <div className="flex items-center justify-between gap-3 mb-2"><span className="label">Level</span>{level !== 'beginner' && <span className="text-caption text-muted tabular-nums">{levelPattern(level, song.strum, song.timeSig).replace(/>/g, '')}</span>}</div>
-            <Segmented value={level} onChange={setLevel} options={(['beginner', 'intermediate', 'expert'] as StrumLevel[]).map((l) => ({ value: l, label: LEVEL_LABEL[l] }))} />
-            <p className="text-footnote text-muted mt-2">{LEVEL_HINT[level]}</p>
-          </div>
-          <div className="card mt-3 p-2 flex items-center justify-between gap-2 text-subhead">
+          <div className="card mt-4 p-2 flex items-center justify-between gap-2 text-subhead">
             <div className="flex items-center gap-1">
               <button onClick={() => setTranspose((t) => t - 1)} className="w-9 h-9 rounded-[10px] bg-fill font-semibold" aria-label="Transpose down">−</button>
               <span className="w-[4.5rem] text-center text-footnote text-muted tabular-nums">{transpose === 0 ? 'Original' : `${transpose > 0 ? '+' : ''}${transpose} · ${transposeChord(song.key, transpose)}`}</span>
@@ -154,7 +149,6 @@ function SongDetail({ song, mode }: { song: Song; mode: Mode }) {
       )}
 
       {mode === 'practice' && <SongPractice song={song} lines={lines} chords={chords} shapes={shapes} />}
-      {mode === 'play' && null}
     </div>
   );
 }
@@ -201,7 +195,7 @@ function SongPractice({ song, lines, chords, shapes }: { song: Song; lines: Shee
         {drills.filter((d) => d.kind === 'chord-change').map((d) => <Row key={d.id} onClick={() => setRunning(d)} leading={<ArtTile name="repeat" />} title={d.title} subtitle={d.instructions} chevron />)}
       </Group>
       <Group title="Rhythm">
-        <div className="p-4"><StrumPattern pattern={song.strum} /></div>
+        <div className="p-4 text-ink"><ScoreSheet lines={[{ kind: 'line', tokens: [{ chord: song.key, text: '' }] }]} strum={song.strum} timeSig={song.timeSig} level="intermediate" showLyrics={false} legend={false} /></div>
         <Row onClick={() => setRunning(drills.find((d) => d.kind === 'strum-tap')!)} leading={<ArtTile name="strum" />} title="Tap the strum" subtitle={`${song.strum} at ${bpm} BPM`} chevron />
       </Group>
       {known.length > 0 && (
@@ -239,7 +233,9 @@ function PlayAlongInner({ song }: { song: Song }) {
   const recordSong = useStore((s) => s.recordSong);
   const soundOn = useStore((s) => s.soundOn);
   const beats = useMemo(() => buildBeats(lines), [lines]);
-  const slots = useMemo(() => parseStrum(song.strum), [song.strum]);
+  const level = useStore((s) => s.strumLevel);
+  const pattern = levelPattern(level, song.strum, song.timeSig);
+  const slots = useMemo(() => parseStrokes(pattern).map((s) => s.kind), [pattern]);
   const beatsPerBar = song.timeSig === '4/4' ? 4 : song.timeSig === '3/4' ? 3 : 6;
   const subdivision = song.timeSig === '6/8' ? 1 : 2;
 
@@ -361,7 +357,10 @@ function PlayAlongInner({ song }: { song: Song }) {
                 {nxtShape ? <ChordDiagram chord={nxtShape} size={96} playable={false} /> : <div className="h-[96px] w-[80px] flex items-center justify-center text-title3 font-bold text-tint">{nxt?.chord ?? '—'}</div>}
               </div>
             </div>
-            <div className="mt-3"><StrumPattern pattern={song.strum} active={phase === 'running' ? slot : -1} /></div>
+            <div className="mt-3 pt-3 border-t border-line">
+              <div className="flex items-center justify-between mb-1"><span className="label">Strumming</span><LevelSelect /></div>
+              <ScoreSheet key={cur?.chord ?? 'none'} lines={[{ kind: 'line', tokens: [{ chord: cur?.chord ?? null, text: '' }] }]} strum={song.strum} timeSig={song.timeSig} level={level} activeBar={0} activeSlot={phase === 'running' && bar >= 0 ? slot : -1} showLyrics={false} legend={false} />
+            </div>
             <Heard text={heard?.text ?? null} ok={heard?.ok} />
           </div>
 
