@@ -10,6 +10,7 @@ import { createChordCapture, matchChord } from '../lib/listen';
 import type { Exercise } from '../lib/types';
 import { ChordSheet } from '../components/ChordSheet';
 import { ScoreSheet, LEVEL_LABEL, LEVEL_HINT, levelPattern, type StrumLevel } from '../components/ScoreSheet';
+import { ChordChart } from '../components/ChordChart';
 import { ChordDiagram } from '../components/ChordDiagram';
 import { StrumPattern } from '../components/StrumPattern';
 import { ExerciseRunner } from '../components/exercises/ExerciseRunner';
@@ -135,7 +136,7 @@ function SongDetail({ song, mode }: { song: Song; mode: Mode }) {
               <>
                 <ScoreSheet lines={lines} strum={song.strum} timeSig={song.timeSig} level={level} transpose={transpose} lyricSize={Math.max(10, size - 1)} />
               </>
-            ) : <ChordSheet lines={lines} transpose={transpose} size={size} onChord={hear} />}
+            ) : <ChordChart lines={lines} strum={levelPattern('beginner', song.strum, song.timeSig)} timeSig={song.timeSig} transpose={transpose} lyricSize={Math.max(10, size - 1)} onChord={hear} />}
           </div>
           {song.tips.length > 0 && (
             <Group title="How to play it">

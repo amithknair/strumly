@@ -19,7 +19,7 @@ export function levelPattern(level: StrumLevel, songStrum: string, timeSig: stri
   return timeSig === '4/4' ? 'D - D> U X U D> U' : timeSig === '3/4' ? 'D - D> U X U' : 'D> - U D> X U';
 }
 export const LEVEL_HINT: Record<StrumLevel, string> = {
-  beginner: 'Chords and words only. Strum down once on every beat and change chord where the name appears.',
+  beginner: 'Chord chart: one chord per bar, read left to right. Strum down on every beat and change chord at each bar line.',
   intermediate: 'Tab: the chord’s frets are written once where it changes. The notes under the staff give the rhythm of each strum, the arrows its direction.',
   expert: 'Same tab with accents (>) on beats two and four and a muted strum (×) on beat three. Keep the hand moving down and up throughout.',
 };
